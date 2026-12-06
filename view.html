@@ -680,6 +680,20 @@
       about = 'Lokasyon: ' + r.name + ' (' + r.id + ')';
       box.append(h('h2', { textContent: r.name }), h('div', { className: 'muted', textContent: r.id }));
 
+      // Search box for crowded racks/drawers: hides the rows that do not match.
+      const rows = [];
+      const none = h('p', { className: 'muted', textContent: 'Walang tugma. Subukan ang ibang salita.', style: 'display:none' });
+      if (r.items.length + r.tools.length >= 5) {
+        const f = h('input', { type: 'search', placeholder: 'Hanapin dito (pangalan ng gamit)', autocomplete: 'off', enterKeyHint: 'search' });
+        f.setAttribute('aria-label', 'Hanapin ang gamit dito');
+        f.addEventListener('input', () => {
+          const words = f.value.toLowerCase().split(/\s+/).filter(Boolean);
+          let shown = 0;
+          rows.forEach(x => { const ok = words.every(w => x.q.includes(w)); x.el.style.display = ok ? '' : 'none'; if (ok) shown++; });
+          none.style.display = shown ? 'none' : '';
+        });
+        box.append(f, none);
+      }
       box.append(h('h3', { textContent: 'Mga gamit (' + r.items.length + ')' }));
       if (!r.items.length) box.append(h('p', { className: 'muted', textContent: 'Walang nakalagay dito.' }));
       r.items.forEach(it => {
@@ -688,6 +702,7 @@
         if (it.type === 'Consumable') {
           row.append(button('Kumuha', 'main', () => takePanel(it, m => showLocation(raw, m), names)));
         }
+        rows.push({ el: row, q: it.name.toLowerCase() });
         box.append(row);
       });
 
@@ -695,9 +710,11 @@
         box.append(h('h3', { textContent: 'Mga tool (' + r.tools.length + ')' }));
         r.tools.forEach(t => {
           const st = t.broken ? 'May sira' : t.status === 'Borrowed' ? 'Hawak ni ' + t.borrower : 'Available';
-          box.append(h('div', { className: 'item' },
+          const trow = h('div', { className: 'item' },
             h('div', { className: 'nm' }, t.name, h('div', { className: 'muted', textContent: st })),
-            h('a', { className: 'btn', style: 'width:auto;margin:0;padding:12px 16px', href: 'view.html?id=' + encodeURIComponent(t.id), textContent: 'Buksan' })));
+            h('a', { className: 'btn', style: 'width:auto;margin:0;padding:12px 16px', href: 'view.html?id=' + encodeURIComponent(t.id), textContent: 'Buksan' }));
+          rows.push({ el: trow, q: t.name.toLowerCase() });
+          box.append(trow);
         });
       }
       note(msg);
