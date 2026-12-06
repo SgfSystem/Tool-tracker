@@ -731,7 +731,8 @@
       const s = h('select', { className: 'size-pick', title: 'Unit' });
       s.setAttribute('aria-label', 'Unit');
       UNITS.forEach(u => s.append(h('option', { value: u, textContent: u === 'pcs' ? 'pcs (piraso)' : u === 'kg' ? 'kg (timbang)' : u })));
-      s.value = UNITS.includes(value) ? value : 'pcs';
+      const want = UNITS.includes(value) ? value : 'pcs';
+      Array.from(s.options).forEach(o => { o.selected = o.value === want; });
       return s;
     }
     // Number box that follows the chosen unit: decimals only for weight, volume and length.
@@ -1019,18 +1020,47 @@
         confirmButton('Delete location', 'Tap again to delete',
           () => act('deleteLocation', [r.id], () => { card.innerHTML = ''; refreshManage(); }))));
 
+      // Search box for crowded racks/drawers: hides the rows that do not match.
+      const rows = [];
+      const none = h('p', { className: 'muted', textContent: 'No match. Try another word.', style: 'display:none' });
+      if (r.items.length + r.tools.length >= 5) {
+        const f = h('input', { type: 'search', placeholder: 'Search in this location', autocomplete: 'off' });
+        f.setAttribute('aria-label', 'Search in this location');
+        f.addEventListener('input', () => {
+          const words = f.value.toLowerCase().split(/\s+/).filter(Boolean);
+          let shown = 0;
+          rows.forEach(x => { const ok = words.every(w => x.q.includes(w)); x.el.style.display = ok ? '' : 'none'; if (ok) shown++; });
+          none.style.display = shown ? 'none' : '';
+        });
+        card.append(f, none);
+      }
       card.append(h('h4', { textContent: 'Items (' + r.items.length + ')' }));
       if (!r.items.length) card.append(h('p', { className: 'muted', textContent: 'No items recorded here yet.' }));
-      r.items.forEach(it => card.append(itemRow(it, r)));
+      r.items.forEach(it => { const el = itemRow(it, r); rows.push({ el: el, q: it.name.toLowerCase() }); card.append(el); });
 
       card.append(h('h4', { textContent: 'Add an item here' }));
-      const nm = h('input', { placeholder: 'Item name' });
+      const nm = h('input', { placeholder: 'Item name (may lalabas na suggestion pag meron na)', autocomplete: 'off' });
+      nm.setAttribute('list', 'itemNames');
+      const names = h('datalist', { id: 'itemNames' });
       const q = qtyInput('pcs', { placeholder: 'Quantity (default 1)' });
       const un = unitSelect('pcs');
       const tp = typeSelect('Item');
       const mn = qtyInput('pcs', { placeholder: 'Minimum stock (consumables only, optional)' });
       bindUnit(un, q, mn);
-      card.append(nm, h('div', { className: 'row' }, q, un), tp, mn, h('button', {
+      // Suggest names that already exist anywhere. Picking one copies its unit, type and minimum.
+      let known = {};
+      const fillFromKnown = () => {
+        const k = known[nm.value.trim().toLowerCase()];
+        if (!k) return;
+        nm.value = k.name; un.value = k.unit || 'pcs'; un.dispatchEvent(new Event('change'));
+        tp.value = k.type; if (!mn.value && k.min) mn.value = String(k.min);
+      };
+      nm.addEventListener('change', fillFromKnown);
+      callServer('getStock').then(d => {
+        (d.items || []).forEach(i => { known[i.name.trim().toLowerCase()] = i; });
+        Object.keys(known).sort().forEach(k => names.append(h('option', { value: known[k].name, label: (known[k].unit || 'pcs') + ' - ' + (known[k].type === 'Consumable' ? 'consumable' : 'item') })));
+      }).catch(() => {});
+      card.append(names, nm, h('div', { className: 'row' }, q, un), tp, mn, h('button', {
         textContent: 'Add item',
         onclick: () => act('addItem', [nm.value, q.value, r.id, tp.value, mn.value, un.value], res => openLocation(r.id, res.msg, true))
       }));
@@ -1039,9 +1069,11 @@
         card.append(h('h4', { textContent: 'Tools stored here (' + r.tools.length + ')' }));
         r.tools.forEach(t => {
           const status = t.status === 'Borrowed' ? 'borrowed by ' + t.borrower : 'available';
-          card.append(h('div', { className: 'row' },
+          const trow = h('div', { className: 'row' },
             h('span', { className: 'nm', textContent: t.name + ' (' + t.id + ') - ' + status }),
-            h('button', { textContent: 'Open', onclick: () => lookup(t.id) })));
+            h('button', { textContent: 'Open', onclick: () => lookup(t.id) }));
+          rows.push({ el: trow, q: (t.name + ' ' + t.id).toLowerCase() });
+          card.append(trow);
         });
       }
     }
