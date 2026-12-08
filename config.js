@@ -1,4 +1,4 @@
 window.APP_CONFIG = {
-  GAS_URL: 'https://script.google.com/macros/s/.....(huwag galawin ang kasalukuyan mong URL).../exec',
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbxUmjJ8JGKY7sCz9d7EBQuyREzRXZQZpIN5lvNYgYB1RbRfD0B-83n5PCddQzkbszBbgg/exec',
   PUBLIC_URL: 'https://sgfsystem.github.io/Tool-tracker/'
 };
