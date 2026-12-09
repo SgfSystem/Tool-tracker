@@ -2,2207 +2,980 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)">
   <title>SGF Inventory System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script src="config.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #f4efe6; --paper: #fffdf8; --ink: #17160f; --muted: #6a655a; --line: #e6dfcf; --soft: #efe8d9; --field: #fbf8f1;
-      --yellow: #f7d44c; --yellow-soft: #fff1b3; --night: #1c1b17;
-      --ok: #23764a; --ok-bg: #e0f1e6; --warn: #b87a00; --warn-ink: #7a5000; --warn-bg: #fff0c2; --bad: #b3372a; --bad-bg: #fbe3df;
-      --r-card: 26px; --r-ctl: 14px;
+      --yellow: #f7d44c; --yellow-soft: #fff1b3;
+      --ok: #23764a; --ok-bg: #e0f1e6; --warn-ink: #7a5000; --warn-bg: #fff0c2; --bad: #b3372a; --bad-bg: #fbe3df;
       color-scheme: light dark;
       --shadow: 0 1px 2px rgba(23,22,15,.05), 0 10px 28px rgba(23,22,15,.07);
-      --nav-h: 70px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { scroll-padding-bottom: 100px; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.45; }
-    h1, h2, h3, h4 { margin: 0; letter-spacing: -.01em; }
-    p { margin: 0 0 10px; }
-
-    /* ---------- app frame ---------- */
-    .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px 6px; max-width: 760px; margin: 0 auto; }
-    .mark { width: 42px; height: 42px; border-radius: 14px; background: var(--ink); color: var(--yellow); display: grid; place-items: center; font-weight: 800; font-size: 14px; letter-spacing: .02em; flex: none; }
-    .brand .name { font-weight: 800; font-size: 17px; line-height: 1.15; }
-    .brand .sub { font-size: 13px; color: var(--muted); font-weight: 500; }
-    main { padding: 8px 16px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom)); max-width: 760px; margin: 0 auto; }
-    .page { margin: 8px 2px 16px; }
-    .page h1 { font-size: 30px; font-weight: 800; line-height: 1.1; }
-    .page p { color: var(--muted); margin: 6px 0 0; max-width: 52ch; }
-
-    /* navigation: bottom bar on phones/tablets, side rail on desktop */
-    .tabs { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); height: var(--nav-h); z-index: 20;
-            display: flex; gap: 2px; padding: 8px; background: var(--paper); border-radius: 26px; box-shadow: 0 8px 30px rgba(23,22,15,.18), 0 0 0 1px var(--line); max-width: 640px; margin: 0 auto; }
-    .tab { flex: 1; min-width: 0; margin: 0; padding: 4px 2px; border: 0; background: transparent; border-radius: 18px; color: var(--muted);
-           display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 600 11px/1.1 inherit; font-family: inherit; cursor: pointer; }
-    .tab .ic { width: 24px; height: 24px; }
-    .tab.active { background: var(--ink); color: #fff; }
-    .tab.active .ic { color: var(--yellow); }
-    .tab:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
-    .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-
-    /* ---------- cards ---------- */
-    section, .card { background: var(--paper); border-radius: var(--r-card); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
-    section > h3, .card > h3 { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
-    h4 { font-size: 15px; font-weight: 700; margin: 14px 0 8px; }
-    .muted { color: var(--muted); font-size: 14px; }
-    .stack { display: block; }
-
-    /* ---------- controls ---------- */
-    input, select, textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--field); border: 1.5px solid var(--line); border-radius: var(--r-ctl); padding: 13px 14px; width: 100%; margin-bottom: 10px; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px var(--yellow-soft); }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.45;
+           padding: 0 16px calc(40px + env(safe-area-inset-bottom)); }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 18px 2px 14px; }
+    .mark { width: 42px; height: 42px; border-radius: 14px; background: var(--ink); color: var(--yellow); display: grid; place-items: center; font-weight: 800; font-size: 14px; flex: none; }
+    .brand b { font-size: 17px; font-weight: 800; line-height: 1.15; display: block; }
+    .brand span { font-size: 13px; color: var(--muted); font-weight: 500; }
+    h2 { font-size: 30px; font-weight: 800; line-height: 1.12; margin: 2px 0 4px; letter-spacing: -.015em; word-break: break-word; }
+    h3 { font-size: 20px; font-weight: 800; margin: 20px 0 8px; }
+    .card { background: var(--paper); border-radius: 28px; padding: 22px 20px; box-shadow: var(--shadow); }
+    .muted { color: var(--muted); font-size: 16px; }
+    .badge { display: inline-block; padding: 7px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; margin: 8px 0 12px; }
+    .ok { background: var(--ok-bg); color: var(--ok); }
+    .out { background: var(--bad-bg); color: var(--bad); }
+    .low { background: var(--warn-bg); color: var(--warn-ink); }
+    button, input, textarea { font: inherit; font-size: 20px; }
+    input, textarea { width: 100%; padding: 15px 16px; margin: 8px 0; color: var(--ink); background: var(--field); border: 1.5px solid var(--line); border-radius: 18px; }
+    input:focus, textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px var(--yellow-soft); }
+    textarea { min-height: 130px; font-family: inherit; }
     ::placeholder { color: #9b9486; }
-    button { font: 600 15px/1 inherit; font-family: inherit; color: var(--ink); background: var(--soft); border: 0; border-radius: 999px; padding: 13px 18px; min-height: 46px; margin: 0 6px 8px 0; cursor: pointer; touch-action: manipulation; transition: background .12s, transform .06s; }
-    button:hover { background: #e7dec9; }
-    button:active { transform: scale(.98); }
-    button:disabled { opacity: .45; cursor: not-allowed; }
-    button.primary { background: var(--ink); color: #fff; }
-    button.primary:hover { background: #2c2a20; }
-    .row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-    .row .nm { flex: 1; min-width: 130px; word-break: break-word; }
-    .row button { margin: 0; }
-    .row input { margin: 0; }
-    .row button.step { min-width: 46px; width: 46px; padding: 0; font-size: 22px; font-weight: 700; }
-    input.qty { width: 84px; text-align: center; font-weight: 700; }
-    .unit { font-weight: 700; font-size: 13px; color: var(--muted, #6b6552); }
-    .badge-bad { display: inline-block; background: var(--bad, #c0392b); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; margin-left: 6px; vertical-align: middle; }
-    .flagbar { background: #fff3cd; border: 1px solid #e6c34a; border-radius: 12px; padding: 10px 12px; margin: 8px 0; color: #4a3b00; }
-    .flagbar.bad { background: #fde7e4; border-color: #e3a49b; color: #6b1a10; }
-    select.size-pick, select.type { width: auto; margin: 0 6px 8px 0; }
-    .chip { background: var(--soft); }
-    .chip.active { background: var(--yellow); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-    .msg { font-size: 15px; font-weight: 600; margin: 8px 0; }
-    .msg:empty { display: none; }
+    button { width: 100%; min-height: 64px; padding: 14px 20px; margin: 8px 0; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-weight: 700; cursor: pointer; touch-action: manipulation; transition: transform .06s, background .12s; }
+    button:active { transform: scale(.985); background: #e3d9c2; }
+    button:disabled { opacity: .5; }
+    button.main { background: var(--ink); color: #fff; }
+    button.main:active { background: #2c2a20; }
+    button.main.bad { background: var(--bad-bg); color: var(--bad); box-shadow: inset 0 0 0 2px var(--bad); }
+    button.small { min-height: 52px; font-size: 17px; font-weight: 600; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+    .item { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .item:last-child { border-bottom: 0; }
+    .item .nm { flex: 1; min-width: 0; word-break: break-word; font-weight: 600; }
+    .item .nm .muted { font-weight: 500; }
+    .item .nm button { min-width: 0; min-height: 44px; margin: 8px 0 0; font-size: 15px; padding: 8px 14px; font-weight: 600; }
+    .item button { width: auto; min-width: 104px; min-height: 52px; margin: 0; font-size: 17px; padding: 12px 20px; }
+    .stepper { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+    .stepper button { width: 68px; min-height: 68px; margin: 0; font-size: 30px; padding: 0; flex: none; }
+    .stepper input { text-align: center; margin: 0; font-size: 30px; font-weight: 800; }
+    .done { text-align: center; padding: 22px 6px 10px; }
+    .done .tick { width: 84px; height: 84px; margin: 0 auto 8px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); font-size: 46px; line-height: 84px; }
+    .done .big { font-size: 26px; font-weight: 800; margin: 10px 0 6px; line-height: 1.2; }
+    .err { background: var(--bad-bg); color: var(--bad); font-weight: 700; margin: 12px 0; padding: 13px 16px; border-radius: 16px; font-size: 17px; }
+    .foot { margin-top: 18px; text-align: center; color: var(--muted); font-size: 16px; }
+    a.loc { color: var(--ink); font-weight: 700; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+    .net-bar { border-radius: 18px; padding: 12px 16px; margin: 0 0 12px; font-size: 16px; font-weight: 600; line-height: 1.4; animation: rise .3s both; }
+    .net-bar.warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .net-bar.bad { background: var(--bad-bg); color: var(--bad); }
+    .net-bar.ok { background: var(--ok-bg); color: var(--ok); }
+    .net-bar button { width: auto; min-height: 44px; margin: 8px 8px 0 0; padding: 8px 18px; font-size: 16px; }
+    .done .tick.wait { background: var(--warn-bg); color: var(--warn-ink); font-size: 40px; }
+    .install { text-align: center; font-size: 15px; color: var(--muted); margin-top: 10px; }
+    a.loc, #content a:not(.btn) { display: inline-block; padding: 8px 2px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .chips button.chip { width: auto; min-width: 0; min-height: 52px; margin: 0; padding: 10px 18px; font-size: 18px; font-weight: 700; }
+    .chips button.chip.sel { background: var(--ink); color: #fff; }
+    #basketBar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 536px; margin: 0 auto; z-index: 30; display: none; }
+    #basketBar button { margin: 0; box-shadow: 0 10px 26px rgba(23,22,15,.28); }
+    body.hasBasket { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+    .brow { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .brow .nm { flex: 1; min-width: 0; font-weight: 700; word-break: break-word; }
+    .brow .stepper { margin: 0; }
+    .brow input { width: 74px; }
+    .brow .x { width: 48px; min-width: 48px; min-height: 48px; margin: 0; padding: 0; background: transparent; color: var(--bad); border: 1.5px solid var(--line); }
+    .chips button.chip.more { background: transparent; border: 1.5px dashed var(--line); font-weight: 600; }
+    a.btn { display: block; text-align: center; text-decoration: none; background: var(--soft); color: var(--ink); padding: 16px; border-radius: 999px; font-weight: 700; margin: 8px 0; }
 
-    /* ---------- notices ---------- */
-    .warn { background: var(--yellow-soft); border-radius: 18px; padding: 14px 16px; margin: 0 0 14px; font-size: 14px; line-height: 1.5; }
-    #repBanner button.warn { display: block; width: 100%; text-align: left; font: 700 15px/1.3 inherit; font-family: inherit; min-height: 0; margin: 0 0 14px; padding: 14px 16px; background: var(--yellow); }
-    .err-box { background: var(--bad-bg); color: var(--bad); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.45; margin-top: 8px; display: none; }
-    .banner { background: var(--yellow-soft); border-radius: 16px; padding: 12px 14px; margin: 8px 0 14px; font-weight: 600; line-height: 1.4; }
-    .picked { background: var(--ok-bg); border-radius: 16px; padding: 12px 14px; margin: 8px 0; }
-    .low { background: var(--warn-bg); color: var(--ink); border-radius: 14px; padding: 10px 14px; margin-bottom: 8px; }
 
-    /* ---------- lists ---------- */
-    .res { border-bottom: 1px solid var(--line); padding: 12px 0; }
-    .res:last-child { border-bottom: 0; }
-    .res .t { font-weight: 700; word-break: break-word; }
-    .res.row { align-items: center; }
-    #qRes, #sRes, #manage { margin-top: 6px; }
-    #camBox { margin: 12px 0; display: none; }
-    #reader { width: 100%; border-radius: 20px; overflow: hidden; background: #000; min-height: 220px; }
-    #reader video { width: 100% !important; border-radius: 20px; display: block; }
-    .cam-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .cam-controls button { margin: 0; }
-    .pk { display: flex; align-items: center; gap: 14px; padding: 12px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
-    .pk.on { background: var(--yellow-soft); }
-    .pk input[type=checkbox] { width: 26px; height: 26px; margin: 0; flex: none; accent-color: var(--ink); }
-    #pkList { max-height: 380px; overflow-y: auto; margin: 6px 0 10px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--field); }
-    .label .xbtn { width: 100%; margin: 2mm 0 0; padding: 8px; min-height: 0; font-size: 13px; background: var(--bad-bg); color: var(--bad); border-radius: 10px; }
-
-    /* ---------- home dashboard ---------- */
-    .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-    .quick button { margin: 0; min-height: 84px; padding: 12px 4px; border-radius: 22px; background: var(--paper); box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 13px; }
-    .quick button:first-child { background: var(--ink); color: #fff; }
-    .quick button:first-child .ic { color: var(--yellow); }
-    .quick .ic { width: 26px; height: 26px; }
-    .tiles { display: grid; gap: 16px; }
-    .tiles > .card { margin: 0; }
-    .tools-card { background: var(--yellow); }
-    .tools-card h3 { font-size: 17px; }
-    .big-n { font-size: 64px; font-weight: 800; line-height: .95; letter-spacing: -.03em; margin: 12px 0 4px; }
-    .tools-card .muted { color: #4a4220; }
-    .mini { display: flex; gap: 8px; margin-top: 16px; }
-    .mini div { flex: 1; background: rgba(255,255,255,.55); border-radius: 16px; padding: 10px 12px; }
-    .mini b { display: block; font-size: 22px; font-weight: 800; line-height: 1.1; }
-    .mini span { font-size: 12.5px; color: #4a4220; font-weight: 500; }
-    .donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 10px; }
-    .donut { width: 148px; height: 148px; flex: none; }
-    .donut .center-n { font-size: 30px; font-weight: 800; fill: var(--ink); }
-    .donut .center-l { font-size: 12px; font-weight: 600; fill: var(--muted); }
-    .legend { flex: 1; min-width: 140px; }
-    .legend div { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-weight: 600; font-size: 15px; }
-    .legend i { width: 12px; height: 12px; border-radius: 4px; flex: none; }
-    .legend b { margin-left: auto; font-weight: 800; }
-    .night { background: var(--night); color: #fff; }
-    .night h3 { color: #fff; }
-    .night .muted { color: #b9b3a3; }
-    .night .item-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #36342c; }
-    .night .item-row:last-of-type { border-bottom: 0; }
-    .night .item-row .nm { flex: 1; min-width: 0; }
-    .night .item-row b { display: block; font-weight: 700; }
-    .night .pill { background: var(--yellow); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-weight: 800; font-size: 13px; white-space: nowrap; }
-    .night .pill.red { background: #ff9d8f; }
-    .night button { background: var(--yellow); color: var(--ink); margin: 14px 0 0; }
-    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .facts div { background: var(--paper); border-radius: 20px; padding: 14px; box-shadow: var(--shadow); }
-    .facts b { display: block; font-size: 26px; font-weight: 800; line-height: 1.1; }
-    .facts span { font-size: 13px; color: var(--muted); font-weight: 500; }
-
-    /* ---------- tablet and desktop ---------- */
-    @media (min-width: 700px) {
-      main, .brand { max-width: 860px; }
-      .tiles { grid-template-columns: 1fr 1fr; }
-      .quick button { flex-direction: row; justify-content: center; font-size: 15px; min-height: 64px; }
-    }
-    @media (min-width: 980px) {
-      body { padding-left: 264px; }
-      .brand { position: fixed; top: 0; left: 0; width: 264px; padding: 24px 22px 0; margin: 0; max-width: none; z-index: 21; }
-      .brand .sub { display: none; }
-      .brand .name { font-size: 16px; }
-      .brand .lockbtn { position: fixed; left: 14px; bottom: 18px; width: 236px; justify-content: center; }
-      .tabs { top: 98px; bottom: auto; left: 14px; right: auto; width: 236px; height: auto; max-width: none; flex-direction: column; gap: 4px; padding: 10px; border-radius: 26px; }
-      .tab { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 13px 16px; font-size: 15px; font-weight: 700; }
-      main { max-width: 1120px; padding: 28px 36px 48px; margin: 0; }
-      .page h1 { font-size: 34px; }
-      .quick { max-width: 640px; }
-      .tiles { grid-template-columns: 1fr 1fr; }
-      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-      .two > section { margin-bottom: 0; }
-      #tab-scan .card-wide, #tab-transfer > section, #tab-search > section { max-width: 760px; }
-    }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
-
-    /* ---------- polish: motion, depth, details ---------- */
-    html { scroll-behavior: smooth; }
-    ::selection { background: var(--yellow); color: var(--ink); }
-    body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-    * { scrollbar-width: thin; scrollbar-color: #d8cfba transparent; }
+    /* polish */
     @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
-    @keyframes shake { 0%,100% { transform: none; } 20%,60% { transform: translateX(-9px); } 40%,80% { transform: translateX(9px); } }
-    @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-    @keyframes ringIn { from { opacity: 0; transform: rotate(-300deg); } to { opacity: 1; transform: rotate(-90deg); } }
-    @keyframes msgIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+    @keyframes pop { 0% { transform: scale(.5); opacity: 0; } 60% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes drawTick { from { opacity: 0; transform: scale(.6) rotate(-12deg); } to { opacity: 1; transform: none; } }
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; }
+    ::selection { background: var(--yellow); }
+    .brand { animation: rise .4s both; }
+    #content > * { animation: rise .45s cubic-bezier(.2,.7,.2,1) backwards; }
+    #content > *:nth-child(2) { animation-delay: .04s; } #content > *:nth-child(3) { animation-delay: .08s; } #content > *:nth-child(n+4) { animation-delay: .12s; }
+    .done .tick { animation: pop .5s cubic-bezier(.2,.8,.3,1.2) both; }
+    .done .big, .done .muted { animation: rise .5s .15s backwards; }
+    button, a.btn, .chip { transition: transform .15s cubic-bezier(.2,.7,.2,1), background-color .18s, color .18s, box-shadow .2s; }
+    @media (hover: hover) { button:not(:disabled):hover, a.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(23,22,15,.14); } }
+    button:not(:disabled):active { transform: scale(.97); box-shadow: none; }
+    .chips button.chip.sel { box-shadow: 0 6px 14px rgba(23,22,15,.25); transform: translateY(-1px); }
+    .badge { box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+    .err { animation: rise .25s both; }
+    .mark { background: linear-gradient(145deg, #2a281e, var(--ink)); box-shadow: 0 4px 12px rgba(23,22,15,.25); }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
-    #tab-home, #tab-scan, #tab-transfer, #tab-search, #tab-stock, #tab-manage { animation: rise .42s cubic-bezier(.2,.7,.2,1) both; }
-    .tiles > *, .quick > *, .facts > * { animation: rise .55s cubic-bezier(.2,.7,.2,1) backwards; }
-    .quick > *:nth-child(2), .tiles > *:nth-child(1) { animation-delay: .05s; }
-    .quick > *:nth-child(3), .tiles > *:nth-child(2) { animation-delay: .10s; }
-    .quick > *:nth-child(4), .tiles > *:nth-child(3) { animation-delay: .15s; }
-    .tiles > *:nth-child(4) { animation-delay: .20s; }
-    .tiles > *:nth-child(5) { animation-delay: .25s; }
-    .facts > *:nth-child(2) { animation-delay: .1s; } .facts > *:nth-child(3) { animation-delay: .2s; }
-    .res, .item-row { animation: fadeIn .35s both; }
-    .donut g { transform-box: view-box; transform-origin: 50% 50%; animation: ringIn 1s cubic-bezier(.2,.8,.2,1) both; }
-
-    button, .tab, .card, section, .quick button, .res, input, select, textarea { transition: background-color .18s, color .18s, box-shadow .22s, transform .18s cubic-bezier(.2,.7,.2,1), border-color .18s; }
-    @media (hover: hover) {
-      button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(23,22,15,.12); }
-      button:not(:disabled):active { transform: translateY(0) scale(.97); box-shadow: none; }
-      .quick button:hover { box-shadow: 0 10px 26px rgba(23,22,15,.14); transform: translateY(-3px); }
-      .tiles > .card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(23,22,15,.05), 0 18px 38px rgba(23,22,15,.12); }
-      .tab:not(.active):hover { background: var(--soft); color: var(--ink); }
-      .res:hover { background: rgba(247,212,76,.12); }
-      .night .item-row:hover { background: rgba(255,255,255,.04); }
-    }
-    .tab.active .ic { animation: pop .38s ease-out; }
-    .tabs { background: rgba(255,253,248,.92); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
-    .tab { position: relative; }
-    .tab.active { box-shadow: 0 6px 16px rgba(23,22,15,.28); }
-    @media (min-width: 980px) { .tab.active { transform: translateX(4px); } }
-
-    .brand .name, .brand .sub { overflow: hidden; text-overflow: ellipsis; }
-    .brand > div:nth-child(2) { min-width: 0; }
-    .brand .lockbtn { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
-    .brand .lockbtn .ic { width: 16px; height: 16px; }
-    @media (max-width: 979px) { .brand .name { white-space: nowrap; } .brand .sub { white-space: nowrap; } }
-
-    .page h1 { background: linear-gradient(100deg, var(--ink) 55%, #5a4f1f); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-    .page p { font-size: 15px; }
-    section > h3::after { content: ''; display: block; width: 28px; height: 3px; border-radius: 3px; background: var(--yellow); margin-top: 6px; }
-    section > h3 { margin-bottom: 10px; }
-    select { appearance: none; -webkit-appearance: none; padding-right: 38px; cursor: pointer;
-             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2317160f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-             background-repeat: no-repeat; background-position: right 14px center; }
-
-    .msg { display: block; border-radius: 14px; padding: 11px 14px; background: var(--soft); animation: msgIn .28s cubic-bezier(.2,.7,.2,1) both; }
-    .msg.ok { background: var(--ok-bg); color: var(--ok); }
-    .msg.bad { background: var(--bad-bg); color: var(--bad); }
-    .msg:empty { display: none; }
-
-    .sk { border-radius: 22px; min-height: 120px; background: linear-gradient(100deg, #ece5d4 30%, #f8f3e8 50%, #ece5d4 70%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
-    .sk-grid { display: grid; gap: 16px; }
-    @media (min-width: 700px) { .sk-grid { grid-template-columns: 1fr 1fr; } }
-
-    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 10px; background: var(--muted); flex: none; }
-    .dot.out { background: var(--yellow); box-shadow: 0 0 0 3px var(--yellow-soft); } .dot.in { background: var(--ok); } .dot.take { background: var(--ink); } .dot.add { background: #3b7dd8; } .dot.bad { background: var(--bad); }
-    .tiles > .recent { grid-column: 1 / -1; }
-    .recent .res.row .nm { display: flex; align-items: center; min-width: 0; }
-    .recent .res.row .nm > span { min-width: 0; word-break: break-word; }
-
-    #lock .box { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
-    #lock .box.shake { animation: shake .42s; }
-    #lock .mark { animation: pop .6s .15s both; }
-    .brand .mark { background: linear-gradient(145deg, #2a281e, var(--ink)); box-shadow: 0 4px 12px rgba(23,22,15,.25); }
-
-
-
-    /* ---------- dark mode: follows the phone / computer setting automatically ---------- */
+    /* dark mode: follows the phone setting automatically */
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #14130f; --paper: #1f1d17; --ink: #f5f1e6; --muted: #a9a290; --line: #34312a; --soft: #2d2a22; --field: #17160f;
-        --yellow-soft: #3b3412; --night: #0c0b08;
-        --ok: #62d396; --ok-bg: #17301f; --warn: #f2c14e; --warn-ink: #f2c14e; --warn-bg: #3a2e0e; --bad: #ff9486; --bad-bg: #3b1a16;
+        --yellow-soft: #3b3412;
+        --ok: #62d396; --ok-bg: #17301f; --warn-ink: #f2c14e; --warn-bg: #3a2e0e; --bad: #ff9486; --bad-bg: #3b1a16;
         --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.35);
       }
       ::placeholder { color: #7d7766; }
-      * { scrollbar-color: #4a463a transparent; }
-      .tab.active, button.primary, .quick button:first-child, button.main, .chips button.chip.sel { background: var(--yellow); color: #17160f; }
-      .tab.active .ic, .quick button:first-child .ic { color: #17160f; }
-      button.primary:hover, button.main:active { background: #ffe27a; }
-      .mark, .brand .mark { background: var(--yellow); color: #17160f; box-shadow: 0 4px 14px rgba(247,212,76,.18); }
-      .chip.active, .night .pill, .night button, #repBanner button.warn { color: #17160f; }
-      .tools-card { color: #17160f; }
-      .night { box-shadow: 0 0 0 1px var(--line); }
-      .night .item-row { border-bottom-color: #2b2922; }
-      .tabs { background: rgba(31,29,23,.9); }
-      .tab.active { box-shadow: 0 6px 18px rgba(247,212,76,.2); }
-      .page h1 { background: linear-gradient(100deg, var(--ink) 55%, var(--yellow)); -webkit-background-clip: text; background-clip: text; }
-      .sk { background: linear-gradient(100deg, #26231c 30%, #34312a 50%, #26231c 70%); background-size: 200% 100%; }
-      select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f5f1e6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
-      .res:hover { background: rgba(247,212,76,.07); }
-      .dot.add { background: #6aa7ff; }
-      #lock .box { box-shadow: 0 0 0 1px var(--line), 0 20px 50px rgba(0,0,0,.5); }
-      button:hover { background: #3a362b; }
+      button.main, .chips button.chip.sel { background: var(--yellow); color: #17160f; }
+      button.main:active { background: #ffe27a; }
+      button.main.bad { background: var(--bad-bg); color: var(--bad); }
+      button:active { background: #3a362b; }
+      .mark { background: var(--yellow); color: #17160f; box-shadow: 0 4px 14px rgba(247,212,76,.18); }
+      .badge { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
     }
-    /* ---------- printing: only the labels ---------- */
-    #labels { display: flex; flex-wrap: wrap; margin-top: 12px; --tt: 12pt; --hh: 7.5pt; }
-    #labels.size-s { --tt: 9pt; --hh: 6pt; }
-    #labels.size-l { --tt: 18pt; --hh: 10pt; }
-    #labels.size-s .label { width: 38mm; }
-    #labels.size-m .label { width: 55mm; }
-    #labels.size-l .label { width: 85mm; }
-    .label { border: 1px dashed #777; margin: 0 -1px -1px 0; padding: 2.5mm; text-align: center; background: #fff; color: #000;
-             display: flex; flex-direction: column; align-items: center; break-inside: avoid; page-break-inside: avoid; }
-    .label .tag { font-size: var(--hh); font-weight: 700; letter-spacing: .1em; border: 1px solid #000; border-radius: 2mm; padding: 0 2.5mm; margin-bottom: 1.5mm; }
-    .label .qr { width: 100%; }
-    .label .qr canvas, .label .qr img { width: 100% !important; height: auto !important; display: block; }
-    .label .title { font-size: var(--tt); font-weight: 700; line-height: 1.15; margin-top: 1.5mm; word-break: break-word; }
-    .label .code { font-size: var(--hh); color: #333; margin-top: .5mm; }
-    .label .hint { font-size: var(--hh); color: #333; margin-top: 1mm; }
-    .label .xbtn { width: 100%; margin: 2mm 0 0; padding: 6px 8px; font-size: 13px; background: #fdecea; border-color: #f5c2c0; color: #8c1d18; }
-    /* ---------- lock screen ---------- */
-    body.locked .app { display: none; }
-    #lock { display: none; position: fixed; inset: 0; z-index: 100; background: var(--bg); align-items: center; justify-content: center; padding: 20px; }
-    body.locked #lock { display: flex; }
-    #lock .box { width: 100%; max-width: 380px; background: var(--paper); border-radius: var(--r-card); padding: 28px 24px; box-shadow: var(--shadow); text-align: center; }
-    #lock .mark { margin: 0 auto 14px; width: 56px; height: 56px; font-size: 17px; border-radius: 18px; }
-    #lock h1 { font-size: 22px; margin: 0 0 4px; }
-    #lock p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-    #lock input { text-align: center; font-size: 22px; letter-spacing: .25em; }
-    #lock button { width: 100%; margin: 0; }
-    #lock .err { color: var(--bad); font-weight: 700; font-size: 14px; margin: 0 0 12px; line-height: 1.45; }
-    #lock .err:empty { display: none; }
-    .brand .lockbtn { margin: 0 0 0 auto; padding: 9px 14px; min-height: 40px; font-size: 13px; }
-    .recent .when { color: var(--muted); font-size: 12px; white-space: nowrap; }
-    .late { color: var(--bad); font-weight: 700; }
-    @page { size: A4; margin: 8mm; }
-    @media print { .no-print { display: none !important; } body { margin: 0; padding: 0; background: #fff; } #labels { display: flex !important; margin: 0; } }
+
+    @media (min-width: 700px) {
+      body { font-size: 20px; }
+      .wrap { max-width: 640px; }
+      .card { padding: 30px 28px; }
+      h2 { font-size: 36px; }
+      .brand { padding-top: 32px; }
+    }
   </style>
 </head>
-<body class="locked">
-  <div id="lock" role="dialog" aria-labelledby="lockTitle">
-    <form class="box" onsubmit="return tryUnlock(event)">
-      <div class="mark" aria-hidden="true">SGF</div>
-      <h1 id="lockTitle">SGF Inventory System</h1>
-      <p>Admin lang po ito. Ilagay ang PIN.</p>
-      <p id="lockErr" class="err" role="alert"></p>
-      <input id="lockPin" type="password" autocomplete="current-password" placeholder="PIN" aria-label="Admin PIN">
-      <button class="primary" id="lockGo" type="submit">Buksan</button>
-    </form>
-  </div>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7v8.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></symbol>
-    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/></symbol>
-    <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
-    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5 12 12l8.5-4.5M12 12v9"/></symbol>
-    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
-    <symbol id="i-count" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1zM8 6H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2M9 13l2 2 4-4"/></symbol>
-  </svg>
-
-  <div class="no-print app">
-    <header class="brand">
-      <div class="mark" aria-hidden="true">SGF</div>
-      <div><div class="name">SGF Inventory System</div><div class="sub">Tools, items and supplies</div></div>
-      <button class="lockbtn" id="lockBtn" onclick="lockApp()" title="Lock the app on this device"><svg class="ic"><use href="#i-lock"/></svg>Lock</button>
-    </header>
-
-    <nav class="tabs" aria-label="Main">
-      <button class="tab" data-tab="home"><svg class="ic"><use href="#i-home"/></svg>Home</button>
-      <button class="tab" data-tab="scan"><svg class="ic"><use href="#i-scan"/></svg>Scan</button>
-      <button class="tab" data-tab="transfer"><svg class="ic"><use href="#i-move"/></svg>Move</button>
-      <button class="tab" data-tab="search"><svg class="ic"><use href="#i-search"/></svg>Search</button>
-      <button class="tab" data-tab="stock"><svg class="ic"><use href="#i-box"/></svg>Stock</button>
-      <button class="tab" data-tab="manage"><svg class="ic"><use href="#i-sliders"/></svg>Manage</button>
-    </nav>
-
-    <main>
-      <div id="configWarn" class="warn" style="display:none">
-        <strong>Setup needed:</strong> open <code>config.js</code> in your GitHub repository and paste your Google Apps Script Web App URL (it ends in <code>/exec</code>).
-      </div>
-      <div id="webviewWarn" class="warn" style="display:none">
-        <strong>This in-app browser may block the camera.</strong> Tap the <strong>&#8942;</strong> menu at the top right and choose <strong>Open in Chrome</strong>.
-      </div>
-      <div id="repBanner" style="display:none"></div>
-
-      <!-- ===== HOME ===== -->
-      <div id="tab-home">
-        <div class="page"><h1>Overview</h1><p>What is out, what is running low, and what needs you today.</p></div>
-        <div class="quick">
-          <button class="primary" onclick="showTab('scan')"><svg class="ic"><use href="#i-scan"/></svg>Scan</button>
-          <button onclick="showTab('transfer')"><svg class="ic"><use href="#i-move"/></svg>Move</button>
-          <button onclick="showTab('search')"><svg class="ic"><use href="#i-search"/></svg>Search</button>
-          <button onclick="showTab('stock'); $('cLoc').focus()"><svg class="ic"><use href="#i-count"/></svg>Count</button>
-        </div>
-        <p id="hmsg" class="msg"></p>
-        <div id="homeBody"><div class="sk-grid"><div class="sk"></div><div class="sk"></div><div class="sk" style="min-height:90px"></div><div class="sk" style="min-height:90px"></div></div></div>
-      </div>
-
-      <!-- ===== SCAN ===== -->
-      <div id="tab-scan" style="display:none">
-        <div class="page"><h1>Scan</h1><p>Scan a location (rack, drawer, shelf), tool or item to see it and update it.</p></div>
-        <section>
-          <input id="scan" placeholder="Scan or type a code (TL-001, IT-001, LOC-001)" autocomplete="off">
-          <div class="row">
-            <button class="primary" onclick="startCamera()">Scan with camera</button>
-            <button onclick="$('photo').click()">Scan from photo</button>
-          </div>
-          <div id="camHost-scan"></div>
-          <p id="msg" class="msg"></p>
-          <div id="card"></div>
-        </section>
-      </div>
-
-      <!-- ===== MOVE ===== -->
-      <div id="tab-transfer" style="display:none">
-        <div class="page"><h1>Move items</h1><p>Scan the place it is in, pick the item, then scan the place it is going to.</p></div>
-        <section>
-          <input id="tScan" placeholder="Scan or type here" autocomplete="off">
-          <div class="row">
-            <button class="primary" onclick="startCamera()">Scan with camera</button>
-            <button onclick="$('photo').click()">Scan from photo</button>
-            <button onclick="resetTransfer()">Start over</button>
-          </div>
-          <div id="camHost-transfer"></div>
-          <p id="tmsg" class="msg"></p>
-          <div id="tBody"></div>
-        </section>
-      </div>
-
-      <!-- ===== SEARCH ===== -->
-      <div id="tab-search" style="display:none">
-        <div class="page"><h1>Find anything</h1><p>Type a name to see where it is and how many there are.</p></div>
-        <section>
-          <input id="q" placeholder="Type an item or tool name" autocomplete="off">
-          <p id="smsg" class="msg"></p>
-          <div id="qRes"></div>
-        </section>
-      </div>
-
-      <!-- ===== STOCK ===== -->
-      <div id="tab-stock" style="display:none">
-        <div class="page"><h1>Stock</h1><p>Consumables, restocking, usage and counting.</p></div>
-        <p id="kmsg" class="msg"></p>
-        <div class="two">
-          <section>
-            <h3>Consumables</h3>
-            <div id="lowBox"></div>
-            <input id="sq" placeholder="Filter consumables" autocomplete="off">
-            <div id="sRes"></div>
-          </section>
-          <div>
-            <section>
-              <h3>Usage report</h3>
-              <p class="muted">How many were taken, and how long the stock lasts at that pace.</p>
-              <div class="row">
-                <select id="uDays" aria-label="Usage period" style="width:auto;margin:0">
-                  <option value="7">Last 7 days</option>
-                  <option value="30" selected>Last 30 days</option>
-                  <option value="90">Last 90 days</option>
-                </select>
-                <button class="primary" onclick="loadUsage()">Show report</button>
-              </div>
-              <div id="uRes"></div>
-            </section>
-            <section>
-              <h3>Count a location</h3>
-              <p class="muted">Check the real stock against the Sheet. Differences are fixed and saved in the Log.</p>
-              <input id="cLoc" list="locs" placeholder="Location to count (for example Bodega)" autocomplete="off">
-              <button class="primary" onclick="startCount()">Start count</button>
-              <div id="cBody"></div>
-            </section>
-          </div>
-        </div>
-      </div>
-
-      <!-- ===== MANAGE ===== -->
-      <div id="tab-manage" style="display:none">
-        <div class="page"><h1>Manage</h1><p>Add tools and locations, edit lists, read staff reports, print labels.</p></div>
-        <p id="mmsg" class="msg"></p>
-        <div class="two">
-          <div>
-            <section>
-              <h3>Add a tool</h3>
-              <input id="newName" placeholder="Tool name (for example Hammer)">
-              <button class="primary" onclick="addToolUi()">Add tool and make QR</button>
-            </section>
-            <section>
-              <h3>Add a location</h3>
-              <p class="muted">Scanning its QR shows what is stored there.</p>
-              <input id="newLoc" placeholder="Name (for example Rack A, Drawer 3, Bodega)">
-              <button class="primary" onclick="addLocationUi()">Add location and make QR</button>
-            </section>
-            <section>
-              <h3>Lists</h3>
-              <button onclick="showManage('locations')">Locations</button>
-              <button onclick="showManage('tools')">Tools</button>
-              <button onclick="showManage('items')">Items</button>
-              <button onclick="showManage('staff')">Staff</button>
-              <button onclick="showManage('reports')">Reports</button>
-              <div id="manage"></div>
-            </section>
-          </div>
-          <section>
-            <h3>Print labels</h3>
-            <p class="muted">Tick the labels you want, then press Print. Only the ticked ones are printed.</p>
-            <div id="labelTarget" class="flagbar"></div>
-            <div class="row" id="pkChips">
-              <button class="chip" data-k="all">All</button>
-              <button class="chip" data-k="rack">Locations</button>
-              <button class="chip" data-k="tool">Tools</button>
-              <button class="chip" data-k="item">Items</button>
-            </div>
-            <input id="pkq" placeholder="Search the list" autocomplete="off">
-            <div id="pkList"><p class="muted" style="padding:12px">Loading...</p></div>
-            <div class="row">
-              <button onclick="pickAllShown()">Tick all shown</button>
-              <button onclick="pickClear()">Untick all</button>
-            </div>
-            <div class="row">
-              <span class="muted">Tag on location labels:</span>
-              <select id="locTag" aria-label="Tag on location labels" class="size-pick" onchange="setLocTag()">
-                <option value="auto" selected>Auto (from the name)</option>
-                <option value="Rack">Rack</option>
-                <option value="Drawer">Drawer</option>
-                <option value="Shelf">Shelf</option>
-                <option value="Cabinet">Cabinet</option>
-                <option value="Location">Location</option>
-                <option value="none">No tag</option>
-              </select>
-            </div>
-            <div class="row">
-              <select id="labelSize" aria-label="Label size" class="size-pick" onchange="setLabelSize()">
-                <option value="s">Small (3.8 cm)</option>
-                <option value="m" selected>Medium (5.5 cm)</option>
-                <option value="l">Large (8.5 cm)</option>
-              </select>
-              <button id="pkShow" onclick="pickShow()">Show labels</button>
-              <button id="pkPrint" class="primary" onclick="pickPrint()">Print</button>
-            </div>
-            <button onclick="clearLabels()">Clear labels below</button>
-            <p class="muted">Tip: in the print window, open <b>More settings</b> and turn off <b>Headers and footers</b>.</p>
-          </section>
-        </div>
-      </div>
-    </main>
-
-    <!-- Camera box: moved between the Scan and Move tabs -->
-    <div id="camShared">
-      <div id="camBox">
-        <div id="reader"></div>
-        <div class="cam-controls">
-          <button onclick="stopCamera()">Stop camera</button>
-          <button id="btnSwitchCam" style="display:none" onclick="switchCamera()">Switch camera</button>
-          <button id="btnTorch" style="display:none" onclick="toggleTorch()">Flashlight</button>
-        </div>
-      </div>
-      <div id="camHelp" class="err-box"></div>
-    </div>
-  </div>
-
-  <div id="labels" class="size-m"></div>
-  <div id="photoReaderHidden" style="display:none"></div>
-  <datalist id="locs"></datalist>
-  <input id="photo" type="file" accept="image/*" capture="environment" style="display:none">
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div class="mark" aria-hidden="true">SGF</div>
+    <div><b>SGF Inventory System</b><span>Tools, items and supplies</span></div>
+  </header>
+  <div id="net" aria-live="polite"></div>
+  <div id="content" class="card">Sandali lang...</div>
+  <div id="foot" class="foot"></div>
+</div>
 
   <script>
-    const $ = id => document.getElementById(id);
     const GAS_URL = ((window.APP_CONFIG && window.APP_CONFIG.GAS_URL) || '').trim();
-    // Base URL of this GitHub Pages site (used to build read-only view.html QR links)
-    const HERE_URL = new URL('.', window.location.href).href;
-    // Optional PUBLIC_URL in config.js fixes where printed QR labels point, so labels never depend on
-    // the address you happened to open the admin app from.
-    const PUBLIC_URL = (() => {
-      const u = String((window.APP_CONFIG && window.APP_CONFIG.PUBLIC_URL) || '').trim();
-      if (!/^https:\/\/[^\s]+$/i.test(u)) return '';
-      return u.endsWith('/') ? u : u + '/';
-    })();
-    const SITE_BASE_URL = PUBLIC_URL || HERE_URL;
-    const LABEL_URL_OK = !PUBLIC_URL || PUBLIC_URL.toLowerCase() === HERE_URL.toLowerCase();
-
-    const card = $('card'), manage = $('manage');
-    const isTouch = matchMedia('(pointer: coarse)').matches;
-    const MSG_ID = { home: 'hmsg', scan: 'msg', transfer: 'tmsg', search: 'smsg', stock: 'kmsg', manage: 'mmsg' };
-    let activeTab = 'home';
-    let manageMode = null;
-    let awaitingRack = null;     // { kind: 'return' | 'set', id } - next rack scan completes it
-    let stockCache = null;       // { t, data } for the Search tab
+    const params = new URLSearchParams(window.location.search);
+    const box = document.getElementById('content');
 
     function h(tag, props, ...kids) {
-      const e = document.createElement(tag);
-      Object.assign(e, props || {});
-      kids.forEach(k => e.append(k));
-      return e;
+      const el = document.createElement(tag);
+      Object.assign(el, props || {});
+      kids.forEach(k => el.append(k));
+      return el;
     }
 
-    function say(text, ok) {
-      const m = $(MSG_ID[activeTab]);
-      m.textContent = text || '';
-      m.style.color = '';
-      m.className = 'msg' + (ok === undefined ? '' : (ok ? ' ok' : ' bad'));
-      if (text) { void m.offsetWidth; }
-    }
+    // ===== Offline layer =====
+    // The phone keeps a copy of the stock list. With no signal the page still opens and shows it, and
+    // hiram / isauli / kuha / report are saved on the phone and sent by themselves when the signal is back.
+    const READ_FNS = new Set(['getTool', 'getItem', 'getLocation', 'getStock', 'listLocations', 'getStaff']);
+    const QUEUE_FNS = new Set(['borrowTool', 'returnTool', 'takeConsumable', 'reportProblem', 'reportLow', 'takeMany']);
+    const WRITE_FNS = new Set(['borrowTool', 'returnTool', 'takeConsumable', 'undoTake', 'undoBorrow', 'undoReturn', 'reportProblem', 'reportLow', 'takeMany', 'undoTakeMany']);
+    const KEEP_MS = 6 * 3600 * 1000;      // the server remembers a request id this long, so older ones are not sent blindly
+    const pendingRid = {};
 
-    function fail(err) {
-      say('Error: ' + (err && err.message ? err.message : err), false);
-    }
-
-    // ----- Tabs -----
-    function showTab(name) {
-      if (name === activeTab) { if (name === 'home') loadHome(); return; }
-      stopCamera();
-      awaitingRack = null;
-      activeTab = name;
-      ['home', 'scan', 'transfer', 'search', 'stock', 'manage'].forEach(n => {
-        $('tab-' + n).style.display = n === name ? 'block' : 'none';
-      });
-      document.querySelectorAll('.tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-      $('labels').style.display = (name === 'scan' || name === 'manage') ? 'flex' : 'none';
-      if (name === 'scan' || name === 'transfer') $('camHost-' + name).append($('camBox'), $('camHelp'));
-      showCamHelp('');
-      if (name === 'home') loadHome();
-      if (name === 'search') { renderSearch(); loadStock(); }
-      if (name === 'stock') { stockCache = null; loadStockTab(); }
-      if (name === 'manage') { loadPicker(); if (manageMode) refreshManage(); }
-      window.scrollTo({ top: 0 });
-      if (!isTouch) {
-        const f = { scan: 'scan', transfer: 'tScan', search: 'q', stock: 'sq' }[name];
-        if (f) $(f).focus();
-      }
-    }
-    document.querySelectorAll('.tabs .tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
-
-    // ----- Google Apps Script Backend RPC Bridge -----
-    function isConfigured() {
-      return GAS_URL && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(GAS_URL);
-    }
-
-    // ----- Admin PIN -----
-    // The PIN is checked by the server on every admin request. It is kept on this device only.
-    let PIN = '';
-    try { PIN = localStorage.getItem('sgf_pin') || ''; } catch (_) {}
-    const WRITE_FNS = new Set(['borrowTool', 'returnTool', 'takeConsumable', 'undoTake', 'undoBorrow', 'undoReturn', 'reportProblem',
-      'addTool', 'addItem', 'restock', 'moveItem', 'moveTool', 'setLocation', 'applyCount', 'addStaff', 'addLocation', 'reportLow', 'setCondition', 'clearFlag']);
-    const pendingRid = {};   // same tap retried after a network failure -> same request id -> server does it once
+    function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } }
 
     function newRid() {
       const a = new Uint8Array(12);
-      (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.floor(Math.random() * 256));
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+      else a.forEach((_, i) => a[i] = Math.floor(Math.random() * 256));
       return 'r' + Array.from(a, x => x.toString(16).padStart(2, '0')).join('');
     }
 
-    const LOCK_TEXT = {
-      AUTH: 'Mali ang PIN. Subukan ulit.',
-      LOCKED: 'Masyadong maraming maling subok. Maghintay ng 10 minuto, tapos subukan ulit.',
-      NOPIN: 'Wala pang PIN na naka-set. Sa Apps Script: Project Settings > Script properties > Add script property > pangalan ADMIN_PIN, at ang PIN mo ang value. Tapos i-refresh ito.'
-    };
+    function netError(msg) { const e = new Error(msg || 'Failed to fetch'); e.net = true; return e; }
 
-    function showLock(msg) {
-      stopCamera();
-      document.body.classList.add('locked');
-      $('lockErr').textContent = msg || '';
-      $('lockPin').value = '';
-      $('lockGo').disabled = false;
-      if (!isTouch || !msg) setTimeout(() => $('lockPin').focus(), 50);
-    }
-
-    function lockApp() {
-      PIN = '';
-      try { localStorage.removeItem('sgf_pin'); } catch (_) {}
-      showLock('');
-    }
-
-    async function rpc(fn, args, quiet) {
-      if (!isConfigured()) {
-        throw new Error('Set your Google Apps Script /exec URL in config.js first.');
-      }
-      const key = fn + '|' + JSON.stringify(args);
-      const body = { fn: fn, args: args, pin: PIN };
-      if (WRITE_FNS.has(fn)) body.rid = pendingRid[key] || (pendingRid[key] = newRid());
-      const response = await fetch(GAS_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body)
-      });
-      if (!response.ok) {
-        throw new Error('Server HTTP ' + response.status);
-      }
-      const data = await response.json();
-      delete pendingRid[key];          // the server answered, so a new tap is a new request
-      if (!data.ok && data.rpcError) {
-        const err = new Error(LOCK_TEXT[data.code] || data.rpcError);
-        err.code = data.code || '';
-        if (err.code && !quiet) {
-          if (err.code === 'AUTH') { PIN = ''; try { localStorage.removeItem('sgf_pin'); } catch (_) {} }
-          showLock(LOCK_TEXT[err.code]);
-        }
-        throw err;
-      }
+    // One request. Any failure to get an answer (no signal, too slow, bad reply) is a "net" error.
+    async function post(body, ms) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), ms);
+      let data;
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST', redirect: 'follow', signal: ctl.signal,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw netError('Server HTTP ' + res.status);
+        data = await res.json();
+      } catch (e) {
+        throw e && e.net ? e : netError();
+      } finally { clearTimeout(timer); }
+      if (!data.ok && data.rpcError) throw new Error(data.rpcError);
       return data.result;
     }
 
-    function callServer(fn, ...args) { return rpc(fn, args, false); }
+    // --- the copy kept on the phone ---
+    let snap = lsGet('sgf_snap', null);        // { t, stock, locations, names }
+    let snapBusy = false, servedOffline = false, justSent = false;
 
-    async function tryUnlock(ev) {
-      if (ev) ev.preventDefault();
-      const pin = $('lockPin').value;
-      if (!pin) return false;
-      $('lockGo').disabled = true;
-      $('lockErr').textContent = '';
-      PIN = pin;
+    async function refreshSnap(force) {
+      if (snapBusy || lsGet('sgf_queue', []).length) return;
+      if (!force && snap && Date.now() - snap.t < 5 * 60000) return;
+      snapBusy = true;
       try {
-        await rpc('checkPin', [], true);
-        try { localStorage.setItem('sgf_pin', pin); } catch (_) {}
-        startApp();
-      } catch (err) {
-        PIN = '';
-        $('lockGo').disabled = false;
-        $('lockPin').value = '';
-        $('lockErr').textContent = err.code ? LOCK_TEXT[err.code] : 'Hindi maabot ang server. Check ang internet at subukan ulit.';
-        const bx = document.querySelector('#lock .box'); bx.classList.remove('shake'); void bx.offsetWidth; bx.classList.add('shake');
-      }
-      return false;
+        const [stock, locations, staff] = await Promise.all([
+          post({ fn: 'getStock', args: [] }, 12000), post({ fn: 'listLocations', args: [] }, 12000), post({ fn: 'getStaff', args: [] }, 12000)]);
+        snap = { t: Date.now(), stock: stock, locations: locations, names: (staff && staff.names) || [] };
+        lsSet('sgf_snap', snap);
+      } catch (_) { /* keep the old copy */ } finally { snapBusy = false; }
     }
 
-    function confirmButton(label, armedLabel, action) {
-      const b = h('button', { textContent: label });
-      b.onclick = () => {
-        if (b.dataset.armed) { action(); return; }
-        b.dataset.armed = '1';
-        b.textContent = armedLabel;
-        setTimeout(() => { b.dataset.armed = ''; b.textContent = label; }, 4000);
+    const keyOf = x => String(x || '').trim().toLowerCase();
+
+    // Units: pcs/box are whole numbers; kg, g, L, mL, m can have decimals.
+    const isDec = u => ['kg', 'g', 'L', 'mL', 'm'].includes(u);
+    const fmt = (n, u) => String(n) + ' ' + (u || 'pcs');
+    const round2 = n => Math.round(n * 100) / 100;
+
+    function offlineRead(fn, args) {
+      if (!snap) return undefined;
+      const st = snap.stock, a = String(args[0] || '').trim(), up = a.toUpperCase(), lo = a.toLowerCase();
+      if (fn === 'getStock') return st;
+      if (fn === 'getStaff') return { names: snap.names || [] };
+      if (fn === 'listLocations') {
+        return (snap.locations || []).map(l => ({
+          id: l.id, name: l.name,
+          items: st.items.filter(i => keyOf(i.location) === keyOf(l.name)).length,
+          tools: st.tools.filter(t => keyOf(t.location) === keyOf(l.name)).length
+        }));
+      }
+      if (fn === 'getTool') {
+        const t = st.tools.find(x => String(x.id).toUpperCase() === up);
+        if (!t) return { found: false };
+        return { found: true, id: t.id, name: t.name, status: t.status || 'Available', borrower: t.borrower || '', location: t.location || '',
+                 locationId: t.locationId || '', since: t.since || '', ageMin: null, broken: !!t.broken, note: '', category: t.category || '' };
+      }
+      if (fn === 'getItem') {
+        const i = st.items.find(x => String(x.id).toUpperCase() === up);
+        if (!i) return { found: false };
+        return { found: true, id: i.id, name: i.name, qty: i.qty, type: i.type, min: i.min, unit: i.unit || 'pcs', flagged: !!i.flagged, flagBy: i.flagBy || '', category: i.category || '', location: i.location || '', locationId: i.locationId || '' };
+      }
+      if (fn === 'getLocation') {
+        const l = (snap.locations || []).find(x => String(x.id).toUpperCase() === up || keyOf(x.name) === lo);
+        if (!l) return { found: false };
+        return {
+          found: true, id: l.id, name: l.name,
+          items: st.items.filter(i => keyOf(i.location) === keyOf(l.name)).map(i => ({ id: i.id, name: i.name, qty: i.qty, type: i.type, min: i.min, unit: i.unit || 'pcs', flagged: !!i.flagged, category: i.category || '' }))
+            .sort((x, y) => x.name.toLowerCase() < y.name.toLowerCase() ? -1 : 1),
+          tools: st.tools.filter(t => keyOf(t.location) === keyOf(l.name)).map(t => ({ id: t.id, name: t.name, status: t.status || 'Available', borrower: t.borrower || '', broken: !!t.broken, category: t.category || '' }))
+        };
+      }
+      return undefined;
+    }
+
+    // What the server will do with a name: match the staff list, otherwise "Bisita: ...".
+    function shownName(who) {
+      who = String(who || '').trim().replace(/\s+/g, ' ');
+      const names = (snap && snap.names) || [];
+      const hit = names.find(n => keyOf(n) === keyOf(who));
+      if (hit) return hit;
+      return names.length && who ? 'Bisita: ' + who.replace(/^bisita:\s*/i, '') : who;
+    }
+
+    // Saved actions change the phone's copy right away, so the page matches what the person just did.
+    function applyLocal(fn, args) {
+      if (!snap) return;
+      const st = snap.stock, id = String(args[0] || '').toUpperCase();
+      if (fn === 'borrowTool') {
+        const t = st.tools.find(x => String(x.id).toUpperCase() === id);
+        if (t) { t.status = 'Borrowed'; t.borrower = shownName(args[1]); t.since = new Date().toISOString(); }
+      } else if (fn === 'returnTool') {
+        const t = st.tools.find(x => String(x.id).toUpperCase() === id);
+        const l = (snap.locations || []).find(x => String(x.id).toUpperCase() === String(args[1] || '').toUpperCase() || keyOf(x.name) === keyOf(args[1]));
+        if (t && l) { t.status = 'Available'; t.borrower = ''; t.since = ''; t.location = l.name; t.locationId = l.id; t.broken = /^(sira|broken|bad)$/i.test(String(args[2] || '')); }
+      } else if (fn === 'takeConsumable') {
+        const i = st.items.find(x => String(x.id).toUpperCase() === id);
+        if (i) i.qty = Math.max(0, round2(i.qty - (parseFloat(args[1]) || 0)));
+      } else if (fn === 'takeMany') {
+        (Array.isArray(args[0]) ? args[0] : []).forEach(ln => {
+          const i = st.items.find(x => String(x.id).toUpperCase() === String(ln.id || '').toUpperCase());
+          if (i) i.qty = Math.max(0, round2(i.qty - (parseFloat(ln.qty) || 0)));
+        });
+      } else if (fn === 'reportLow') {
+        const i = st.items.find(x => String(x.id).toUpperCase() === id);
+        if (i) { i.flagged = true; i.flagBy = shownName(args[1]); }
+      }
+      lsSet('sgf_snap', snap);
+    }
+
+    // --- saved actions waiting for signal ---
+    let flushing = false, flushTimer = null;
+
+    function enqueue(fn, args, rid) {
+      const q = lsGet('sgf_queue', []);
+      q.push({ fn: fn, args: args, rid: rid || newRid(), at: Date.now(), label: about || '' });
+      if (!lsSet('sgf_queue', q)) throw netError();
+      applyLocal(fn, args);
+      renderNet();
+      scheduleFlush(15000);
+      return { ok: true, queued: true, msg: 'Naka-save sa phone.' };
+    }
+
+    function scheduleFlush(ms) { clearTimeout(flushTimer); flushTimer = setTimeout(flushQueue, ms || 20000); }
+
+    function failedItem(it, msg, local) {
+      const f = lsGet('sgf_failed', []);
+      f.push({ label: it.label || it.fn, msg: msg, local: !!local, at: Date.now() });
+      lsSet('sgf_failed', f.slice(-10));
+    }
+
+    async function flushQueue() {
+      if (flushing) return;
+      const q = lsGet('sgf_queue', []);
+      if (!q.length) return;
+      flushing = true;
+      let sent = 0;
+      try {
+        while (q.length) {
+          const it = q[0];
+          if (Date.now() - it.at > KEEP_MS) { failedItem(it, 'Luma na ito (higit 6 oras) kaya hindi ipinadala. Sabihin sa admin.', true); q.shift(); lsSet('sgf_queue', q); continue; }
+          try {
+            const r = await post({ fn: it.fn, args: it.args, rid: it.rid, at: it.at }, 20000);
+            const dup = it.fn === 'borrowTool' && r && r.ok === false && /^Already borrowed by (.+)\.$/i.exec(r.msg || '') &&
+                        keyOf(/^Already borrowed by (.+)\.$/i.exec(r.msg)[1]).replace(/^bisita:\s*/, '') === keyOf(it.args[1]);
+            if (r && r.ok === false && !dup) failedItem(it, r.msg);
+            sent++;
+          } catch (e) {
+            if (e.net) break;                   // still no signal: keep it and try later
+            failedItem(it, e.message);          // the server refused it: tell the person
+          }
+          q.shift(); lsSet('sgf_queue', q);
+        }
+      } finally { flushing = false; }
+      if (q.length) scheduleFlush(); else if (sent) { justSent = true; setTimeout(() => { justSent = false; renderNet(); }, 6000); await refreshSnap(true); }
+      renderNet();
+    }
+
+    function renderNet() {
+      const el = document.getElementById('net');
+      if (!el) return;
+      el.innerHTML = '';
+      const bar = (cls, text, ...btns) => { const d = h('div', { className: 'net-bar ' + cls, textContent: text }); btns.forEach(b => d.append(document.createElement('br'), b)); el.append(d); };
+      const q = lsGet('sgf_queue', []);
+      if (servedOffline && snap) {
+        const m = Math.floor((Date.now() - snap.t) / 60000);
+        bar('warn', 'Walang signal. Ito ang huling nakita (' + (m < 2 ? 'ngayon lang' : ago(m)) + '). Puwede ka pa ring humiram o kumuha - ipapadala ito pagbalik ng signal.');
+      }
+      if (q.length) bar('warn', 'May ' + q.length + ' na naka-save sa phone na hindi pa naipapadala.', button('Ipadala ngayon', 'small', () => flushQueue()));
+      lsGet('sgf_failed', []).forEach((f, i) => bar('bad', 'Hindi natuloy: ' + f.label + ' - ' + (f.local ? f.msg : tl(f.msg)),
+        button('OK', 'small', () => { const all = lsGet('sgf_failed', []); all.splice(i, 1); lsSet('sgf_failed', all); renderNet(); })));
+      if (justSent && !q.length) bar('ok', 'Naipadala na ang mga naka-save. Salamat!');
+    }
+
+    function setOffline(v) {
+      if (servedOffline === v) { if (v) renderNet(); return; }
+      servedOffline = v;
+      renderNet();
+      if (!v) flushQueue();
+    }
+
+    async function callServer(fn, ...args) {
+      const key = fn + '|' + JSON.stringify(args);
+      const body = { fn, args };
+      if (WRITE_FNS.has(fn)) body.rid = pendingRid[key] || (pendingRid[key] = newRid());
+      const isRead = READ_FNS.has(fn);
+      try {
+        const out = await post(body, isRead && snap ? 5000 : 20000);
+        delete pendingRid[key];
+        if (isRead) setOffline(false);
+        return out;
+      } catch (e) {
+        if (!e.net) { delete pendingRid[key]; throw e; }          // the server answered with an error
+        if (isRead) {
+          const d = offlineRead(fn, args);
+          if (d !== undefined) { setOffline(true); return d; }
+        } else if (QUEUE_FNS.has(fn)) {
+          delete pendingRid[key];
+          return enqueue(fn, args, body.rid);
+        }
+        throw e;
+      }
+    }
+
+    // Server messages are in English. Staff always see them in Tagalog, in plain words.
+    const MSGS = [
+      [/Enter the borrower/i, 'Ilagay muna ang pangalan mo.'],
+      [/^Tool not found/i, 'Hindi nahanap ang tool na ito.'],
+      [/Set this tool's location first/i, 'Wala pang lokasyon ang tool na ito. Sabihin sa admin.'],
+      [/^Already borrowed by (.+)\.$/i, m => 'Hawak na ni ' + m[1] + ' ang tool na ito. I-refresh ang page.'],
+      [/Enter where the tool was put back/i, 'Piliin kung saan ibabalik ang tool.'],
+      [/not currently borrowed|This tool is not borrowed/i, 'Naisauli na ang tool na ito. I-refresh ang page.'],
+      [/already borrowed/i, 'Hawak na ng iba ang tool na ito. I-refresh ang page.'],
+      [/^Location not found/i, 'Hindi nahanap ang lugar na ito.'],
+      [/^Item not found/i, 'Hindi nahanap ang item na ito.'],
+      [/is not a consumable/i, 'Hindi ito puwedeng kunin.'],
+      [/^(May sira .*|Naipaalam .*)$/, m => m[1]],
+      [/^Quantity must be a number/i, 'Ang dami ay dapat numero na higit sa 0 (hanggang 2 decimal).'],
+      [/^Quantity must be/i, 'Ang dami ay dapat buong numero, 1 pataas.'],
+      [/^Only 0 /i, 'Ubos na ang stock nito.'],
+      [/^Only ([\d.]+ \S+) of /i, m => 'Ang natitira na lang ay ' + m[1] + '. Bawasan ang kukunin.'],
+      [/^Only ([\d.]+) /i, m => 'Ang natitira na lang ay ' + m[1] + '. Bawasan ang kukunin.'],
+      [/^Cannot undo|Hindi na ito maaaring/i, 'Hindi na ito ma-undo. Sabihin sa admin.'],
+      [/maraming report/i, 'Maraming report ngayon. Subukan ulit mamaya.'],
+      [/^Write the problem/i, 'Isulat muna kung ano ang problema.'],
+      [/lock/i, 'Maraming gumagamit ngayon. Subukan ulit.'],
+      [/Failed to fetch|NetworkError|Load failed|network/i, 'Walang internet o mahina ang signal. Subukan ulit.']
+    ];
+    function tl(msg) {
+      msg = String(msg || '');
+      for (const [re, out] of MSGS) {
+        const m = re.exec(msg);
+        if (m) return typeof out === 'function' ? out(m) : out;
+      }
+      return 'May problema. Subukan ulit, o ipaalam sa admin.';
+    }
+
+    const CONTACT = ((window.APP_CONFIG && window.APP_CONFIG.ADMIN_CONTACT) || '').trim();
+    let about = '';   // what the person was looking at, sent along with a problem report
+
+    // Remember the person's name on this phone only.
+    const store = {
+      get(k) { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+    };
+
+    function button(text, cls, onclick) {
+      return h('button', { className: cls || '', textContent: text, onclick: onclick });
+    }
+
+    function errorLine(text) {
+      const old = box.querySelector('.err');
+      if (old) old.remove();
+      box.append(h('div', { className: 'err', textContent: text }));
+    }
+
+    // Wraps a server call: shows an error if it fails, calls onOk(result) if it works.
+    async function run(btn, fn, args, onOk) {
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Sandali lang...';
+      try {
+        const r = await callServer(fn, ...args);
+        if (r && r.queued) { queuedScreen(); return; }
+        if (!r.ok) { btn.disabled = false; btn.textContent = label; errorLine(tl(r.msg)); return; }
+        onOk(r);
+      } catch (e) {
+        btn.disabled = false; btn.textContent = label;
+        errorLine(tl(e.message || e));
+      }
+    }
+
+    // ----- Names: tap your name instead of typing it -----
+    let staffP = null;
+    function staffNames() {
+      if (!staffP) staffP = callServer('getStaff').then(r => (r && r.names) || []).catch(() => []);
+      return staffP;
+    }
+
+    // names empty -> a plain text box. Otherwise name buttons plus "Iba pa..." for visitors.
+    function namePicker(names, placeholder) {
+      const remembered = store.get('tt_name');
+      const wrap = h('div');
+      if (!names.length) {
+        const input = h('input', { placeholder: placeholder, value: remembered, autocomplete: 'name' });
+        wrap.append(input);
+        return { el: wrap, value: () => input.value.trim() };
+      }
+      let picked = names.find(n => n.toLowerCase() === remembered.toLowerCase()) || '';
+      let guest = false;
+      const chips = h('div', { className: 'chips' });
+      const guestIn = h('input', { placeholder: 'Isulat ang pangalan mo', autocomplete: 'off', style: 'display:none' });
+      const draw = () => {
+        chips.innerHTML = '';
+        names.forEach(n => chips.append(h('button', {
+          type: 'button', className: 'chip' + (!guest && picked === n ? ' sel' : ''), textContent: n,
+          onclick: () => { picked = n; guest = false; guestIn.style.display = 'none'; draw(); }
+        })));
+        chips.append(h('button', {
+          type: 'button', className: 'chip more' + (guest ? ' sel' : ''), textContent: 'Iba pa...',
+          onclick: () => { guest = true; picked = ''; guestIn.style.display = 'block'; draw(); guestIn.focus(); }
+        }));
       };
+      draw();
+      wrap.append(chips, guestIn);
+      return { el: wrap, value: () => guest ? guestIn.value.trim() : picked };
+    }
+
+    function ago(min) {
+      if (min === null || min === undefined) return '';
+      if (min < 2) return 'ngayon lang';
+      if (min < 60) return min + ' minuto na';
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return hr + ' oras na';
+      const d = Math.floor(hr / 24);
+      return d + (d === 1 ? ' araw na' : ' araw na');
+    }
+
+    function sameName(a, b) {
+      const clean = x => String(x || '').replace(/^bisita:\s*/i, '').trim().toLowerCase();
+      return !!clean(a) && clean(a) === clean(b);
+    }
+
+    // Shown when there was no signal: the action is saved on the phone and sent later.
+    function queuedScreen() {
+      box.innerHTML = '';
+      box.append(h('div', { className: 'done' },
+        h('div', { className: 'tick wait', textContent: '\u23F3' }),
+        h('div', { className: 'big', textContent: 'Naka-save sa phone' }),
+        h('div', { className: 'muted', textContent: 'Walang signal ngayon. Ipapadala ito pagbalik ng signal - hindi mo na kailangang ulitin.' })),
+        button('Bumalik', 'small', () => location.reload()));
+    }
+
+    // Green "done" screen. undo = { label, fn } runs once, then back() reloads the page content.
+    function doneScreen(title, detail, undo, back) {
+      box.innerHTML = '';
+      const d = h('div', { className: 'done' },
+        h('div', { className: 'tick', textContent: '✔' }),
+        h('div', { className: 'big', textContent: title }),
+        h('div', { className: 'muted', textContent: detail || '' }));
+      box.append(d);
+      if (undo) {
+        box.append(button('Mali? I-undo', '', async function () {
+          this.disabled = true;
+          try {
+            const r = await undo();
+            if (!r.ok) { errorLine(tl(r.msg)); this.disabled = false; return; }
+            back('Na-undo na.');
+          } catch (e) { errorLine(tl(e.message || e)); this.disabled = false; }
+        }));
+      }
+    }
+
+    function note(text) {
+      if (text) box.prepend(h('div', { className: 'badge ok', textContent: text }));
+    }
+
+    function locLink(name, locId) {
+      if (!name) return 'Wala pang lokasyon';
+      if (!locId) return name;
+      return h('a', { className: 'loc', href: 'view.html?loc=' + encodeURIComponent(locId), textContent: name });
+    }
+
+    // ----- Tool: Hiram / Isauli -----
+    async function showTool(id, msg) {
+      const [t, names] = await Promise.all([callServer('getTool', id), staffNames()]);
+      box.innerHTML = '';
+      if (!t.found) { box.textContent = 'Hindi nahanap ang tool na ito.'; return; }
+      about = 'Tool: ' + t.name + ' (' + t.id + ')';
+      box.append(h('h2', { textContent: t.name }), h('div', { className: 'muted', textContent: t.id }));
+
+      if (!t.location) {
+        box.append(h('p', { textContent: 'Wala pang lokasyon ang tool na ito. Sabihin sa admin.' }));
+        note(msg);
+        return;
+      }
+
+      if (t.status !== 'Borrowed' && t.broken) {
+        box.append(h('span', { className: 'badge out', textContent: 'May sira' }),
+          h('p', {}, 'Nasa: ', locLink(t.location, t.locationId)),
+          h('p', { textContent: 'Hindi muna ito puwedeng hiramin. Sabihin sa admin.' + (t.note ? ' (' + t.note + ')' : '') }));
+      } else if (t.status !== 'Borrowed') {
+        box.append(h('span', { className: 'badge ok', textContent: 'Available' }),
+          h('p', {}, 'Nasa: ', locLink(t.location, t.locationId)));
+        const picker = namePicker(names, 'Pangalan mo');
+        box.append(h('div', { className: 'muted', textContent: 'Sino ang hihiram?' }), picker.el);
+        const go = button('Hiramin', 'main', function () {
+          const who = picker.value();
+          if (!who) { errorLine('Piliin o ilagay muna ang pangalan mo.'); return; }
+          run(this, 'borrowTool', [t.id, who], () => {
+            store.set('tt_name', who);
+            doneScreen('Hiniram mo na ang ' + t.name, 'Ibalik sa ' + t.location + ' pagkatapos gamitin.',
+              () => callServer('undoBorrow', t.id), m => showTool(id, m));
+          });
+        });
+        box.append(go);
+      } else {
+        box.append(h('span', { className: 'badge out', textContent: 'Hawak ni ' + t.borrower }),
+          h('div', { className: 'muted', textContent: t.ageMin !== null && t.ageMin !== undefined ? 'Kinuha ' + ago(t.ageMin) : '' }));
+        const finish = (loc, locName, cond, why) => function () {
+          run(this, 'returnTool', [t.id, loc, cond, why || ''], r => {
+            doneScreen('Naibalik na ang ' + t.name,
+              cond === 'sira' ? 'Nasa ' + locName + ' na ito. Naipaalam sa admin na may sira.' : 'Nasa ' + locName + ' na ito.',
+              () => callServer('undoReturn', t.id, t.borrower, t.location, t.since), m => showTool(id, m));
+          });
+        };
+        // Before returning, ask: is the tool still okay? A broken tool is reported to the admin right away.
+        const giveBack = (loc, locName) => function () {
+          box.innerHTML = '';
+          box.append(h('h2', { textContent: 'Okay pa ba ang ' + t.name + '?' }), h('div', { className: 'muted', textContent: 'Isasauli sa ' + locName }));
+          const why = h('input', { placeholder: 'Ano ang sira? (puwedeng laktawan)', style: 'display:none', maxLength: 200 });
+          box.append(button('Okay pa', 'main', finish(loc, locName, 'ok')),
+            button('May sira', 'main bad', function () {
+              if (why.style.display === 'none') {
+                why.style.display = 'block'; why.focus();
+                this.textContent = 'Ipadala: may sira';
+                return;
+              }
+              finish(loc, locName, 'sira', why.value.trim()).call(this);
+            }),
+            why,
+            button('Bumalik', 'small', () => showTool(id)));
+        };
+        box.append(button('Isauli sa ' + t.location, 'main', giveBack(t.locationId || t.location, t.location)));
+        const other = button('Ibang lugar...', 'small', async function () {
+          this.disabled = true;
+          try {
+            const list = await callServer('listLocations');
+            this.remove();
+            box.append(h('h3', { textContent: 'Saan mo ilalagay?' }));
+            list.forEach(l => box.append(button(l.name, 'small', giveBack(l.id, l.name))));
+          } catch (e) { errorLine(tl(e.message || e)); this.disabled = false; }
+        });
+        box.append(other);
+        // Just borrowed this by mistake? The same person can cancel it for a few minutes.
+        if (t.ageMin !== null && t.ageMin !== undefined && t.ageMin <= 10 && sameName(store.get('tt_name'), t.borrower)) {
+          box.append(button('Mali ang pagkuha? Kanselahin', 'small', async function () {
+            this.disabled = true;
+            try {
+              const r = await callServer('undoBorrow', t.id);
+              if (!r.ok) { errorLine(tl(r.msg)); this.disabled = false; return; }
+              showTool(id, 'Na-cancel na ang paghiram.');
+            } catch (e) { errorLine(tl(e.message || e)); this.disabled = false; }
+          }));
+        }
+      }
+      note(msg);
+    }
+
+    // ----- Consumable: Kumuha -----
+    function takePanel(it, back, names) {
+      names = names || [];
+      box.innerHTML = '';
+      box.append(h('h2', { textContent: it.name }), h('div', { className: 'muted', textContent: 'Natitira: ' + fmt(it.qty, it.unit) }));
+      const dec = isDec(it.unit), unit = it.unit || 'pcs';
+      const stepBy = dec ? 0.5 : 1, lowest = dec ? 0.01 : 1;
+      let n = dec ? 1 : 1;
+      const qty = h('input', { type: 'number', min: String(lowest), max: String(it.qty), step: dec ? 'any' : '1', value: '1', inputMode: dec ? 'decimal' : 'numeric' });
+      qty.addEventListener('input', () => { n = parseFloat(qty.value) || 0; });
+      const bump = d => { n = round2(Math.min(it.qty, Math.max(lowest, (parseFloat(qty.value) || 0) + d * stepBy))); qty.value = String(n); qty.dispatchEvent(new Event('input')); };
+      box.append(h('h3', { textContent: dec ? 'Gaano karami ang kukunin? (' + unit + ')' : 'Ilan ang kukunin?' }),
+        h('div', { className: 'stepper' }, button('-', '', () => bump(-1)), qty, button('+', '', () => bump(1))));
+      const who = namePicker(names, 'Pangalan mo (hindi kailangan)');
+      box.append(who.el);
+      let armedTimer = null;
+      const takeBtn = button('Kunin', 'main', function () {
+        const q = parseFloat(qty.value);
+        const bad = !(q >= lowest) || q > it.qty || (!dec && Math.floor(q) !== q) || Math.abs(q * 100 - Math.round(q * 100)) > 1e-7;
+        if (bad) { errorLine('Ang dami ay ' + (dec ? 'higit sa 0 hanggang ' : '1 hanggang ') + fmt(it.qty, unit) + (dec ? ' (hanggang 2 decimal).' : ', buong numero.')); return; }
+        // A big grab (10 or more, and over half of what is left) needs a second tap, so a slip of the finger does no harm.
+        if ((dec ? q >= it.qty : q >= 10) && q * 2 > it.qty && !this.dataset.armed) {
+          this.dataset.armed = '1';
+          this.textContent = 'Sigurado? Kukunin ang ' + fmt(q, unit) + ' sa ' + fmt(it.qty, unit) + '. Pindutin ulit.';
+          clearTimeout(armedTimer);
+          armedTimer = setTimeout(() => { this.dataset.armed = ''; this.textContent = 'Kunin'; }, 6000);
+          return;
+        }
+        const name = who.value();
+        run(this, 'takeConsumable', [it.id, q, name], r => {
+          if (name) store.set('tt_name', name);
+          bumpFreq([{ id: it.id, name: it.name }]);
+          doneScreen('Kinuha mo ang ' + fmt(q, unit) + ' ng ' + it.name, 'Natitira: ' + fmt(r.qty, unit) + (r.low ? ' (paubos na)' : ''),
+            () => callServer('undoTake', it.id, q), m => back(m));
+        });
+      });
+      qty.addEventListener('input', () => { takeBtn.dataset.armed = ''; takeBtn.textContent = 'Kunin'; });
+      box.append(takeBtn);
+      box.append(button('Bumalik', 'small', () => back()));
+    }
+
+    // ----- Basket: take several consumables in one go -----
+    let basket = lsGet('sgf_basket', []);
+    let basketBack = () => { location.href = location.pathname + location.search; };
+    const saveBasket = () => { lsSet('sgf_basket', basket); renderBasketBar(); };
+    const stepOf = u => (isDec(u) ? 0.5 : 1);
+
+    function basketAdd(it) {
+      const line = basket.find(b => b.id === it.id);
+      const first = isDec(it.unit) ? Math.min(1, it.qty) : 1;
+      if (line) line.qty = round2(Math.min(it.qty, line.qty + stepOf(it.unit)));
+      else basket.push({ id: it.id, name: it.name, unit: it.unit || 'pcs', qty: first, max: it.qty });
+      saveBasket();
+      return basket.find(b => b.id === it.id).qty;
+    }
+
+    function renderBasketBar() {
+      let bar = document.getElementById('basketBar');
+      if (!bar) { bar = h('div', { id: 'basketBar' }); document.body.append(bar); }
+      bar.innerHTML = '';
+      const open = !!document.querySelector('#basketPanel');
+      const show = basket.length > 0 && !open;
+      bar.style.display = show ? 'block' : 'none';
+      document.body.classList.toggle('hasBasket', show);
+      if (show) bar.append(button('Napili: ' + basket.length + ' gamit  \u2192  Tingnan', 'main', () => showBasket(basketBack)));
+    }
+
+    // A "+ Basket" button for a consumable row.
+    function basketBtn(it) {
+      if (it.type !== 'Consumable' || !(it.qty > 0)) return '';
+      const b = button('Add item (magdagdag ng gamit)', 'small', function () {
+        const q = basketAdd(it);
+        this.textContent = 'Naidagdag: ' + fmt(q, it.unit) + ' (pindutin para dagdagan)';
+      });
       return b;
     }
 
-    function locInput(placeholder, value) {
-      const i = h('input', { placeholder: placeholder || 'Location' });
-      i.setAttribute('list', 'locs');
-      if (value) i.value = value;
-      return i;
+    // What this phone's owner takes most often (kept on the phone, never sent anywhere).
+    function bumpFreq(list) {
+      const f = lsGet('sgf_freq', {});
+      list.forEach(x => { const e = f[x.id] || { name: x.name, n: 0 }; e.name = x.name; e.n += 1; e.last = Date.now(); f[x.id] = e; });
+      const ids = Object.keys(f);
+      if (ids.length > 40) ids.sort((a, b) => f[a].last - f[b].last).slice(0, ids.length - 40).forEach(k => delete f[k]);
+      lsSet('sgf_freq', f);
     }
+    const topFreq = n => { const f = lsGet('sgf_freq', {}); return Object.keys(f).sort((a, b) => f[b].n - f[a].n || f[b].last - f[a].last).slice(0, n).map(id => Object.assign({ id: id }, f[id])); };
 
-    function act(fn, args, onOk) {
-      say('One moment...');
-      callServer(fn, ...args).then(r => {
-        if (!r.ok) { say(r.msg, false); return; }
-        say(r.msg, true);
-        stockCache = null;
-        loadLocs();
-        if (onOk) onOk(r);
-      }).catch(fail);
-    }
-
-    function editNameUi(box, current, onCancel, onSave) {
-      const input = h('input', { value: current });
+    async function showBasket(back) {
+      const names = await staffNames();
       box.innerHTML = '';
-      box.append(input,
-        h('button', { textContent: 'Save', onclick: () => onSave(input.value) }),
-        h('button', { textContent: 'Cancel', onclick: onCancel }));
-      input.focus();
-    }
-
-    // ----- Units: pcs/box are whole numbers; kg, g, L, mL, m may have decimals -----
-    const UNITS = ['pcs', 'box', 'pack', 'set', 'roll', 'bottle', 'pair', 'bag', 'sack', 'can', 'kg', 'g', 'L', 'mL', 'm'];
-    const isDecUnit = u => ['kg', 'g', 'L', 'mL', 'm'].includes(u);
-    const qtyText = (n, u) => String(n) + ' ' + (u || 'pcs');
-    function unitSelect(value) {
-      const s = h('select', { className: 'size-pick', title: 'Unit' });
-      s.setAttribute('aria-label', 'Unit');
-      UNITS.forEach(u => s.append(h('option', { value: u, textContent: u === 'pcs' ? 'pcs (piraso)' : u === 'kg' ? 'kg (timbang)' : u })));
-      const want = UNITS.includes(value) ? value : 'pcs';
-      Array.from(s.options).forEach(o => { o.selected = o.value === want; });
-      return s;
-    }
-    // Number box that follows the chosen unit: decimals only for weight, volume and length.
-    function qtyInput(unit, props) {
-      return h('input', Object.assign({ type: 'number', min: '0', step: isDecUnit(unit) ? 'any' : '1', inputMode: isDecUnit(unit) ? 'decimal' : 'numeric' }, props || {}));
-    }
-    function bindUnit(sel, ...inputs) {
-      const sync = () => inputs.forEach(i => { i.step = isDecUnit(sel.value) ? 'any' : '1'; i.inputMode = isDecUnit(sel.value) ? 'decimal' : 'numeric'; });
-      sel.addEventListener('change', sync);
-      sync();
-    }
-
-    // - / + / number / Save for an item's quantity. -/+ save by themselves after a short pause.
-    function qtyEditor(itemId, startQty, after, unit) {
-      const dec = isDecUnit(unit);
-      const qty = qtyInput(unit, { value: String(startQty), className: 'qty' });
-      let timer = null;
-      const commit = () => act('setItemQuantity', [itemId, qty.value], after);
-      const bump = d => {
-        const step = dec ? 0.5 : 1;
-        qty.value = String(Math.max(0, Math.round(((parseFloat(qty.value) || 0) + d * step) * 100) / 100));
-        clearTimeout(timer);
-        say('Saving...');
-        timer = setTimeout(commit, 700);
-      };
-      return [
-        h('button', { className: 'step', textContent: '-', onclick: () => bump(-1) }),
-        qty,
-        h('span', { className: 'unit', textContent: unit || 'pcs' }),
-        h('button', { className: 'step', textContent: '+', onclick: () => bump(1) }),
-        h('button', { textContent: 'Save', onclick: () => { clearTimeout(timer); commit(); } })
-      ];
-    }
-
-    // ----- Scanning Router -----
-    const LOC_ID = /^LOC-\d+$/i, TOOL_ID = /^TL-\d+$/i, ITEM_ID = /^IT-\d+$/i;
-
-    function classify(raw) {
-      if (/[?&]loc=/i.test(raw) || LOC_ID.test(raw)) return 'loc';
-      if (/[?&]item=/i.test(raw) || ITEM_ID.test(raw)) return 'item';
-      if (/[?&]id=/i.test(raw) || TOOL_ID.test(raw)) return 'tool';
-      if (/[?&]search=/i.test(raw)) return 'search';
-      return null;
-    }
-
-    function idFrom(raw, param) {
-      const m = new RegExp('[?&]' + param + '=([^&#\\s]+)', 'i').exec(raw);
-      return (m ? decodeURIComponent(m[1]) : raw).trim().toUpperCase();
-    }
-
-    function handleScan(raw) {
-      raw = (raw || '').trim();
-      if (!raw) return;
-      if (activeTab === 'transfer') { transferScan(raw, classify(raw)); return; }
-      const kind = classify(raw);
-      if (kind === 'search') { showTab('search'); return; }
-      if (kind === 'loc' && awaitingRack) {
-        const a = awaitingRack;
-        awaitingRack = null;
-        act(a.kind === 'return' ? 'returnTool' : 'setLocation', [a.id, raw], r => lookup(a.id, r.msg, true));
+      const panel = h('div', { id: 'basketPanel' });
+      box.append(panel);
+      renderBasketBar();
+      panel.append(h('h2', { textContent: 'Mga napili mo' }), h('div', { className: 'muted', textContent: 'Kunin lahat nang sabay.' }));
+      if (!basket.length) {
+        panel.append(h('p', { className: 'muted', textContent: 'Wala ka pang napili.' }), button('Bumalik', 'small', () => { panel.remove(); renderBasketBar(); back(); }));
         return;
       }
-      awaitingRack = null;
-      if (kind === 'loc') openLocation(raw);
-      else if (kind === 'item') lookupItem(raw);
-      else if (kind === 'tool') lookup(raw);
-      else say('Not a registered tool/item/location code: ' + raw.slice(0, 60), false);
+      const inputs = [];
+      basket.forEach((b, idx) => {
+        const dec = isDec(b.unit), lowest = dec ? 0.01 : 1;
+        const qty = h('input', { type: 'number', min: String(lowest), max: String(b.max), step: dec ? 'any' : '1', value: String(b.qty), inputMode: dec ? 'decimal' : 'numeric' });
+        const set = v => { b.qty = round2(Math.min(b.max, Math.max(lowest, v))); qty.value = String(b.qty); lsSet('sgf_basket', basket); };
+        qty.addEventListener('change', () => set(parseFloat(qty.value) || lowest));
+        inputs.push({ b: b, qty: qty });
+        panel.append(h('div', { className: 'brow' },
+          h('div', { className: 'nm' }, b.name, h('div', { className: 'muted', textContent: 'Natitira: ' + fmt(b.max, b.unit) })),
+          h('div', { className: 'stepper' }, button('-', '', () => set((parseFloat(qty.value) || 0) - stepOf(b.unit))), qty, button('+', '', () => set((parseFloat(qty.value) || 0) + stepOf(b.unit)))),
+          h('button', { className: 'x', type: 'button', 'aria-label': 'Alisin ' + b.name, textContent: '\u2715', onclick: () => { basket.splice(idx, 1); lsSet('sgf_basket', basket); showBasket(back); } })));
+      });
+      const who = namePicker(names, 'Pangalan mo (hindi kailangan)');
+      panel.append(who.el);
+      const go = button('Kunin lahat (' + basket.length + ')', 'main', async function () {
+        const lines = [];
+        for (const x of inputs) {
+          const q = parseFloat(x.qty.value), dec = isDec(x.b.unit);
+          const bad = !(q >= (dec ? 0.01 : 1)) || q > x.b.max || (!dec && Math.floor(q) !== q) || Math.abs(q * 100 - Math.round(q * 100)) > 1e-7;
+          if (bad) { errorLine(x.b.name + ': ang dami ay ' + (dec ? 'higit sa 0 hanggang ' : '1 hanggang ') + fmt(x.b.max, x.b.unit) + '.'); return; }
+          lines.push({ id: x.b.id, qty: q });
+        }
+        const name = who.value();
+        this.disabled = true; this.textContent = 'Sandali lang...';
+        try {
+          const r = await callServer('takeMany', lines, name);
+          if (r && r.queued) { basket = []; lsSet('sgf_basket', basket); renderBasketBar(); queuedScreen(); return; }
+          if (!r.ok) { this.disabled = false; this.textContent = 'Kunin lahat (' + basket.length + ')'; errorLine(tl(r.msg)); return; }
+          if (name) store.set('tt_name', name);
+          bumpFreq(r.taken);
+          basket = []; lsSet('sgf_basket', basket);
+          const low = r.taken.filter(t => t.low).map(t => t.name);
+          doneScreen('Kinuha mo ang ' + r.taken.length + ' gamit',
+            r.taken.map(t => fmt(t.taken, t.unit) + ' ng ' + t.name).join(', ') + (low.length ? '. Paubos na: ' + low.join(', ') : ''),
+            () => callServer('undoTakeMany', r.taken.map(t => ({ id: t.id, qty: t.taken }))), m => { renderBasketBar(); back(m); });
+          renderBasketBar();
+        } catch (e) { this.disabled = false; this.textContent = 'Kunin lahat (' + basket.length + ')'; errorLine(tl(e.message || e)); }
+      });
+      panel.append(go,
+        button('Dagdag pa ng gamit', 'small', () => { panel.remove(); renderBasketBar(); back(); }),
+        button('Alisin lahat', 'small', () => { basket = []; lsSet('sgf_basket', basket); panel.remove(); renderBasketBar(); back(); }));
     }
 
-    $('scan').addEventListener('keydown', e => {
-      if (e.key === 'Enter') { handleScan($('scan').value); $('scan').value = ''; }
-    });
-    $('tScan').addEventListener('keydown', e => {
-      if (e.key === 'Enter') { handleScan($('tScan').value); $('tScan').value = ''; }
-    });
-
-    // ----- Tools -----
-    function lookup(raw, text, ok) {
-      showTab('scan');
-      say('One moment...');
-      callServer('getTool', raw).then(t => {
-        showTool(t);
-        if (text) say(text, ok);
-      }).catch(fail);
+    function itemBadge(it) {
+      if (it.type === 'Consumable' && it.min > 0 && it.qty <= it.min) return h('span', { className: 'badge low', textContent: 'Paubos na' });
+      if (it.type === 'Consumable' && it.flagged) return h('span', { className: 'badge low', textContent: 'Naipaalam na: paubos na' });
+      return '';
     }
 
-    function armRack(kind, id) {
-      awaitingRack = { kind: kind, id: id };
-      say('Now scan the QR of the location.', undefined);
-      startCamera();
+    // "Paubos na": staff tell the admin a consumable is nearly gone, even if the system still shows stock.
+    function lowButton(it, back) {
+      if (it.type !== 'Consumable' || it.flagged || (it.min > 0 && it.qty <= it.min)) return '';
+      return button('Paubos na (ipaalam sa admin)', 'small', function () {
+        const who = store.get('tt_name') || '';
+        run(this, 'reportLow', [it.id, who], r => back(r.already ? 'Naipaalam na ito sa admin.' : 'Naipaalam na sa admin. Salamat!'));
+      });
     }
 
-    function showTool(t) {
-      card.innerHTML = '';
-      if (!t.found) { say('Tool not found.', false); return; }
-      say('');
-      const title = h('div');
-      const drawTitle = () => {
-        title.innerHTML = '';
-        title.append(h('h3', { textContent: t.name + ' (' + t.id + ')' }));
-        if (t.broken) title.querySelector('h3').append(h('span', { className: 'badge-bad', textContent: 'May sira' }));
-      };
-      drawTitle();
-      card.append(title);
-      if (t.broken) {
-        card.append(h('div', { className: 'flagbar bad' },
-          h('div', { textContent: 'Hindi puwedeng hiramin hangga\'t may sira.' + (t.note ? ' ' + t.note : '') }),
-          h('button', { className: 'primary', textContent: 'Naayos na', onclick: () => act('setCondition', [t.id, 'ok'], r => lookup(t.id, r.msg, true)) })));
-      }
-
-      if (!t.location) {
-        card.append(h('p', { textContent: 'No location yet. Where is this stored?' }));
-        const loc = locInput('e.g. Rack A, Drawer 3, Storage room');
-        card.append(loc,
-          h('button', {
-            className: 'primary',
-            textContent: 'Save location',
-            onclick: () => act('setLocation', [t.id, loc.value], r => lookup(t.id, r.msg, true))
-          }),
-          h('button', { textContent: 'Scan location QR', onclick: () => armRack('set', t.id) }));
-      } else if (t.status !== 'Borrowed') {
-        card.append(h('p', { textContent: 'Location: ' + t.location + ' | Available' }));
-        const who = h('input', { placeholder: 'Who is borrowing it?' });
-        if (!t.broken) card.append(who, h('button', {
-          className: 'primary',
-          textContent: 'Borrow',
-          onclick: () => act('borrowTool', [t.id, who.value], r => lookup(t.id, r.msg, true))
-        }));
-      } else {
-        card.append(h('p', { textContent: 'Borrowed by ' + t.borrower + '. Scan the location QR where it is being returned, or type the location.' }));
-        const loc = locInput('Location', t.location);
-        const bad = h('input', { type: 'checkbox', id: 'retBad' });
-        const note = h('input', { placeholder: 'Ano ang sira? (optional)' });
-        card.append(
-          h('button', { className: 'primary', textContent: 'Scan location QR to return', onclick: () => armRack('return', t.id) }),
-          loc,
-          h('label', { className: 'muted', style: 'display:block;margin:6px 0' }, bad, ' May sira ang tool'),
-          note,
-          h('button', {
-            textContent: 'Return',
-            onclick: () => act('returnTool', [t.id, loc.value, bad.checked ? 'sira' : 'ok', note.value], r => lookup(t.id, r.msg, true))
-          }));
-      }
-
-      const bar = h('div', { className: 'row' });
-      if (!t.broken) bar.append(h('button', { textContent: 'Mark as sira', onclick: () => {
-        const why = window.prompt('Ano ang sira? (optional)', '');
-        if (why !== null) act('setCondition', [t.id, 'sira', why], r => lookup(t.id, r.msg, true));
-      } }));
-      bar.append(
-        h('button', {
-          textContent: 'Rename',
-          onclick: () => editNameUi(title, t.name, drawTitle,
-            v => act('renameTool', [t.id, v], r => lookup(t.id, r.msg, true)))
-        }),
-        h('button', {
-          textContent: 'Show QR label',
-          onclick: () => { makeLabel(t.id, t.name); say('Label added at the bottom of the page. Use Print labels.', true); }
-        }),
-        confirmButton('Delete tool', 'Tap again to delete',
-          () => act('deleteTool', [t.id], () => { card.innerHTML = ''; refreshManage(); })));
-      card.append(bar);
-
-      if (t.location) {
-        card.append(h('button', {
-          textContent: 'See everything in ' + t.location,
-          onclick: () => openLocation(t.locationId || t.location)
-        }));
-      }
-    }
-
-    // ----- Single inventory item (scanned from its own QR) -----
-    function lookupItem(raw, text, ok) {
-      showTab('scan');
-      say('One moment...');
-      callServer('getItem', raw).then(it => {
-        showItem(it);
-        if (text) say(text, ok);
-      }).catch(fail);
-    }
-
-    function showItem(it) {
-      card.innerHTML = '';
-      if (!it.found) { say('Item not found.', false); return; }
-      say('');
-      card.append(
-        h('h3', { textContent: it.name + ' (' + it.id + ')' }),
-        h('p', { textContent: 'Stored at: ' + (it.location || 'no location') + ' | ' + it.type + (it.type === 'Consumable' && it.min ? ' (min ' + qtyText(it.min, it.unit) + ')' : '') }));
-      if (it.flagged) card.append(h('div', { className: 'flagbar' },
-        h('div', { textContent: 'Sabi ni ' + (it.flagBy || 'staff') + ': paubos na.' }),
-        h('button', { textContent: 'Clear mark', onclick: () => act('clearFlag', [it.id], res => lookupItem(it.id, res.msg, true)) })));
-      const q = h('div', { className: 'row' });
-      q.append(...qtyEditor(it.id, it.qty, res => lookupItem(it.id, res.msg, true), it.unit));
-      card.append(q);
-      if (it.type === 'Consumable') card.append(restockRow(it, res => lookupItem(it.id, res.msg, true)));
-      const bar = h('div', { className: 'row' });
-      bar.append(
-        h('button', {
-          className: 'primary',
-          textContent: 'Move this item',
-          onclick: () => startTransferWith(it)
-        }),
-        h('button', {
-          textContent: 'Show QR label',
-          onclick: () => { makeItemLabel(it.id, it.name, it.type); say('Label added at the bottom of the page. Use Print labels.', true); }
-        }));
-      card.append(bar);
-      if (it.location) {
-        card.append(h('button', {
-          textContent: 'See everything in ' + it.location,
-          onclick: () => openLocation(it.locationId || it.location)
-        }));
-      }
-    }
-
-    // ----- Locations / Inventory -----
-    function openLocation(raw, text, ok) {
-      showTab('scan');
-      say('One moment...');
-      callServer('getLocation', raw).then(r => {
-        showLocation(r);
-        if (text) say(text, ok);
-      }).catch(fail);
-    }
-
-    function typeSelect(value) {
-      const s = h('select', { className: 'type' });
-      s.append(h('option', { value: 'Item', textContent: 'Item (stays in its place)' }),
-               h('option', { value: 'Consumable', textContent: 'Consumable (used up)' }));
-      s.value = value === 'Consumable' ? 'Consumable' : 'Item';
-      return s;
-    }
-
-    function itemRow(it, r) {
-      const row = h('div', { className: 'row' });
-      const saved = res => openLocation(r.id, res.msg, true);
-      const draw = () => {
-        row.innerHTML = '';
-        row.append(
-          h('span', { className: 'nm', textContent: it.name + (it.type === 'Consumable' ? ' (consumable)' : '') + (it.flagged ? ' - paubos na raw' : '') }),
-          ...qtyEditor(it.id, it.qty, saved, it.unit),
-          h('button', { textContent: 'Edit', onclick: edit }),
-          h('button', { textContent: 'Label', onclick: () => { makeItemLabel(it.id, it.name, it.type); say('Label added at the bottom of the page.', true); } }),
-          confirmButton('Remove', 'Tap again', () => act('deleteItem', [it.id], saved)));
-      };
-      const edit = () => {
-        row.innerHTML = '';
-        const nm = h('input', { value: it.name, placeholder: 'Item name' });
-        const un = unitSelect(it.unit);
-        const q = qtyInput(it.unit, { value: String(it.qty), placeholder: 'Quantity' });
-        const loc = locInput('Location (type another to move it)', r.name);
-        const tp = typeSelect(it.type);
-        const mn = qtyInput(it.unit, { value: String(it.min || 0), placeholder: 'Minimum stock (alert)' });
-        bindUnit(un, q, mn);
-        row.append(nm, q, un, loc, tp, h('div', { className: 'muted', textContent: 'Minimum stock: alert when a consumable reaches this' }), mn,
-          h('button', { className: 'primary', textContent: 'Save changes', onclick: () => act('editItem', [it.id, nm.value, q.value, loc.value, tp.value, mn.value, un.value], saved) }),
-          h('button', { textContent: 'Cancel', onclick: draw }));
-      };
-      draw();
-      return row;
-    }
-
-    function showLocation(r) {
-      card.innerHTML = '';
-      if (!r.found) { say('Location not found.', false); return; }
-      say('');
-      const title = h('div');
-      const drawTitle = () => {
-        title.innerHTML = '';
-        title.append(h('h3', { textContent: r.name + ' (' + r.id + ')' }));
-      };
-      drawTitle();
-      card.append(title);
-
-      card.append(h('div', { className: 'row' },
-        h('button', {
-          textContent: 'Rename',
-          onclick: () => editNameUi(title, r.name, drawTitle,
-            v => act('renameLocation', [r.id, v], res => openLocation(r.id, res.msg, true)))
-        }),
-        h('button', {
-          textContent: 'Show QR label',
-          onclick: () => { makeLocLabel(r.id, r.name); say('Label added at the bottom of the page. Use Print labels.', true); }
-        }),
-        confirmButton('Delete location', 'Tap again to delete',
-          () => act('deleteLocation', [r.id], () => { card.innerHTML = ''; refreshManage(); }))));
+    // ----- Location (rack / bodega) -----
+    async function showLocation(raw, msg) {
+      const [r, names] = await Promise.all([callServer('getLocation', raw), staffNames()]);
+      box.innerHTML = '';
+      if (!r.found) { box.textContent = 'Hindi nahanap ang lokasyon.'; return; }
+      about = 'Lokasyon: ' + r.name + ' (' + r.id + ')';
+      basketBack = m => showLocation(raw, m);
+      box.append(h('h2', { textContent: r.name }), h('div', { className: 'muted', textContent: r.id }));
 
       // Search box for crowded racks/drawers: hides the rows that do not match.
       const rows = [];
-      const none = h('p', { className: 'muted', textContent: 'No match. Try another word.', style: 'display:none' });
+      const none = h('p', { className: 'muted', textContent: 'Walang tugma. Subukan ang ibang salita.', style: 'display:none' });
       if (r.items.length + r.tools.length >= 5) {
-        const f = h('input', { type: 'search', placeholder: 'Search in this location', autocomplete: 'off' });
-        f.setAttribute('aria-label', 'Search in this location');
+        const f = h('input', { type: 'search', placeholder: 'Hanapin dito (pangalan ng gamit)', autocomplete: 'off', enterKeyHint: 'search' });
+        f.setAttribute('aria-label', 'Hanapin ang gamit dito');
         f.addEventListener('input', () => {
           const words = f.value.toLowerCase().split(/\s+/).filter(Boolean);
           let shown = 0;
           rows.forEach(x => { const ok = words.every(w => x.q.includes(w)); x.el.style.display = ok ? '' : 'none'; if (ok) shown++; });
           none.style.display = shown ? 'none' : '';
         });
-        card.append(f, none);
+        box.append(f, none);
       }
-      card.append(h('h4', { textContent: 'Items (' + r.items.length + ')' }));
-      if (!r.items.length) card.append(h('p', { className: 'muted', textContent: 'No items recorded here yet.' }));
-      r.items.forEach(it => { const el = itemRow(it, r); rows.push({ el: el, q: it.name.toLowerCase() }); card.append(el); });
-
-      card.append(h('h4', { textContent: 'Add an item here' }));
-      const nm = h('input', { placeholder: 'Item name (may lalabas na suggestion pag meron na)', autocomplete: 'off' });
-      nm.setAttribute('list', 'itemNames');
-      const names = h('datalist', { id: 'itemNames' });
-      const q = qtyInput('pcs', { placeholder: 'Quantity (default 1)' });
-      const un = unitSelect('pcs');
-      const tp = typeSelect('Item');
-      const mn = qtyInput('pcs', { placeholder: 'Minimum stock (consumables only, optional)' });
-      bindUnit(un, q, mn);
-      // Suggest names that already exist anywhere. Picking one copies its unit, type and minimum.
-      let known = {};
-      const fillFromKnown = () => {
-        const k = known[nm.value.trim().toLowerCase()];
-        if (!k) return;
-        nm.value = k.name; un.value = k.unit || 'pcs'; un.dispatchEvent(new Event('change'));
-        tp.value = k.type; if (!mn.value && k.min) mn.value = String(k.min);
-      };
-      nm.addEventListener('change', fillFromKnown);
-      callServer('getStock').then(d => {
-        (d.items || []).forEach(i => { known[i.name.trim().toLowerCase()] = i; });
-        Object.keys(known).sort().forEach(k => names.append(h('option', { value: known[k].name, label: (known[k].unit || 'pcs') + ' - ' + (known[k].type === 'Consumable' ? 'consumable' : 'item') })));
-      }).catch(() => {});
-      card.append(names, nm, h('div', { className: 'row' }, q, un), tp, mn, h('button', {
-        textContent: 'Add item',
-        onclick: () => act('addItem', [nm.value, q.value, r.id, tp.value, mn.value, un.value], res => openLocation(r.id, res.msg, true))
-      }));
-
-      if (r.tools.length) {
-        card.append(h('h4', { textContent: 'Tools stored here (' + r.tools.length + ')' }));
-        r.tools.forEach(t => {
-          const status = t.status === 'Borrowed' ? 'borrowed by ' + t.borrower : 'available';
-          const trow = h('div', { className: 'row' },
-            h('span', { className: 'nm', textContent: t.name + ' (' + t.id + ') - ' + status }),
-            h('button', { textContent: 'Open', onclick: () => lookup(t.id) }));
-          rows.push({ el: trow, q: (t.name + ' ' + t.id).toLowerCase() });
-          card.append(trow);
-        });
-      }
-    }
-
-    function loadLocs() {
-      if (!isConfigured()) return;
-      callServer('listLocations').then(list => {
-        const dl = $('locs');
-        dl.innerHTML = '';
-        list.forEach(l => dl.append(h('option', { value: l.name })));
-      }).catch(() => {});
-    }
-
-    // ----- Transfer tab: rack -> item -> qty -> destination rack -----
-    const T = { src: null, pick: null, review: null };
-
-    function resetTransfer() {
-      T.src = T.pick = T.review = null;
-      say('');
-      renderTransfer();
-    }
-
-    function startTransferWith(it) {
-      if (!it.location) { say('Set this item\'s location first.', false); return; }
-      showTab('transfer');
-      callServer('getLocation', it.locationId || it.location).then(r => {
-        if (!r.found) { say('Location not found.', false); return; }
-        T.src = r; T.pick = null; T.review = null;
-        pickFromSource('item', it.id);
-      }).catch(fail);
-    }
-
-    function loadSource(raw, thenPick) {
-      say('One moment...');
-      return callServer('getLocation', raw).then(r => {
-        if (!r.found) { say('Location not found: ' + raw.slice(0, 40), false); return; }
-        T.src = r; T.pick = null; T.review = null;
-        say('');
-        if (thenPick) pickFromSource(thenPick.kind, thenPick.id); else renderTransfer();
-      }).catch(fail);
-    }
-
-    function pickFromSource(kind, id) {
-      id = id.toUpperCase();
-      let found = null;
-      if (kind === 'item') {
-        const it = T.src.items.find(x => x.id.toUpperCase() === id);
-        if (it) found = { kind: 'item', id: it.id, name: it.name, max: it.qty, unit: it.unit };
-      } else {
-        const t = T.src.tools.find(x => x.id.toUpperCase() === id);
-        if (t) {
-          if (t.status === 'Borrowed') {
-            say(t.name + ' is borrowed by ' + t.borrower + '. Return it first from the Scan tab.', false);
-            renderTransfer();
-            return;
-          }
-          found = { kind: 'tool', id: t.id, name: t.name, max: 1 };
-        }
-      }
-      if (!found) { say(id + ' is not stored in ' + T.src.name + '.', false); renderTransfer(); return; }
-      if (found.kind === 'item' && found.max < 1) { say(found.name + ' has quantity 0 here.', false); renderTransfer(); return; }
-      T.pick = found;
-      T.review = null;
-      say('');
-      renderTransfer();
-    }
-
-    function transferScan(raw, kind) {
-      if (kind === 'search') { showTab('search'); return; }
-
-      // Step 1: choose the source rack
-      if (!T.src) {
-        if (kind === 'loc') { loadSource(raw); return; }
-        if (kind === 'item' || kind === 'tool') {
-          const fn = kind === 'item' ? 'getItem' : 'getTool';
-          const id = idFrom(raw, kind === 'item' ? 'item' : 'id');
-          say('One moment...');
-          callServer(fn, id).then(x => {
-            if (!x.found) { say('Not found: ' + id, false); return; }
-            if (!x.location) { say(x.name + ' has no location yet.', false); return; }
-            return loadSource(x.locationId || x.location, { kind: kind, id: id });
-          }).catch(fail);
-          return;
-        }
-        loadSource(raw);   // typed rack name
-        return;
-      }
-
-      // Step 2: choose the item or tool
-      if (!T.pick) {
-        if (kind === 'loc') { loadSource(raw); return; }
-        if (kind === 'item' || kind === 'tool') { pickFromSource(kind, idFrom(raw, kind === 'item' ? 'item' : 'id')); return; }
-        const key = raw.toLowerCase();
-        const all = T.src.items.map(x => ({ kind: 'item', id: x.id, name: x.name }))
-          .concat(T.src.tools.map(x => ({ kind: 'tool', id: x.id, name: x.name })));
-        const exact = all.filter(x => x.name.toLowerCase() === key);
-        const part = all.filter(x => x.name.toLowerCase().includes(key));
-        const hit = exact.length === 1 ? exact : part;
-        if (hit.length === 1) pickFromSource(hit[0].kind, hit[0].id);
-        else if (!hit.length) say('Nothing named "' + raw.slice(0, 40) + '" in ' + T.src.name + '.', false);
-        else say(hit.length + ' items match. Tap the one you want.', false);
-        return;
-      }
-
-      // Step 3: choose the destination rack
-      if (kind === 'item' || kind === 'tool') { pickFromSource(kind, idFrom(raw, kind === 'item' ? 'item' : 'id')); return; }
-      reviewMove(raw);
-    }
-
-    function reviewMove(destRaw) {
-      const p = T.pick;
-      let qty = 1;
-      if (p.kind === 'item') {
-        const qi = $('tQty');
-        qty = qi ? parseFloat(qi.value) : p.max;
-        if (!(qty > 0) || (!isDecUnit(p.unit) && Math.floor(qty) !== qty) || qty > p.max) { say('Quantity must be more than 0, up to ' + p.max + (isDecUnit(p.unit) ? '.' : ' (whole number).'), false); return; }
-      }
-      say('One moment...');
-      callServer('getLocation', destRaw).then(r => {
-        if (!r.found) { say('Destination location not found: ' + destRaw.slice(0, 40), false); return; }
-        if (r.id === T.src.id) { say('That is the same place the item is already in.', false); return; }
-        T.review = { destId: r.id, destName: r.name, qty: qty };
-        say('');
-        renderTransfer();
-      }).catch(fail);
-    }
-
-    function confirmMove() {
-      const p = T.pick, rv = T.review;
-      const fn = p.kind === 'tool' ? 'moveTool' : 'moveItem';
-      const args = p.kind === 'tool' ? [p.id, rv.destId] : [p.id, rv.destId, rv.qty];
-      say('Moving...');
-      callServer(fn, ...args).then(r => {
-        if (!r.ok) { say(r.msg, false); return; }
-        stockCache = null;
-        loadLocs();
-        return callServer('getLocation', T.src.id).then(s => {
-          T.src = s; T.pick = null; T.review = null;
-          renderTransfer();
-          say(r.msg, true);
-        });
-      }).catch(fail);
-    }
-
-    function renderTransfer() {
-      const b = $('tBody');
-      b.innerHTML = '';
-      const banner = t => b.append(h('div', { className: 'banner', textContent: t }));
-
-      if (!T.src) {
-        banner('Step 1 of 3: scan the QR of the place you are moving FROM (rack, drawer, shelf). You can also scan an item QR or type the name.');
-        return;
-      }
-
-      b.append(h('p', { textContent: 'From: ' + T.src.name + ' (' + T.src.id + ')' }));
-
-      // Step 4: confirm
-      if (T.pick && T.review) {
-        const p = T.pick, rv = T.review;
-        const what = p.kind === 'item' ? rv.qty + ' ' + (p.unit || 'pcs') + ' of ' + p.name : p.name + ' (' + p.id + ')';
-        banner('Move ' + what + ' from ' + T.src.name + ' to ' + rv.destName + '?');
-        b.append(
-          h('button', { className: 'primary', textContent: 'Confirm move', onclick: confirmMove }),
-          h('button', { textContent: 'Back', onclick: () => { T.review = null; renderTransfer(); } }));
-        return;
-      }
-
-      // Step 3: destination
-      if (T.pick) {
-        const p = T.pick;
-        const box = h('div', { className: 'picked' });
-        box.append(h('div', { textContent: 'Moving: ' + p.name + ' (' + p.id + ')' }));
-        if (p.kind === 'item') {
-          box.append(
-            h('div', { className: 'muted', textContent: 'How many? (there are ' + qtyText(p.max, p.unit) + ')' }),
-            qtyInput(p.unit, { id: 'tQty', max: String(p.max), value: String(p.max), className: 'qty' }));
-        }
-        b.append(box);
-        banner('Step 3 of 3: scan the QR of the place you are moving TO, or type its name below.');
-        const dest = locInput('Destination name');
-        b.append(dest,
-          h('button', { className: 'primary', textContent: 'Review move', onclick: () => { if (dest.value.trim()) reviewMove(dest.value.trim()); } }),
-          h('button', { textContent: 'Pick another item', onclick: () => { T.pick = null; renderTransfer(); } }));
-        return;
-      }
-
-      // Step 2: choose item
-      banner('Step 2 of 3: scan the QR of the item, tap it below, or type its name.');
-      if (!T.src.items.length && !T.src.tools.length) b.append(h('p', { className: 'muted', textContent: 'Nothing is stored here.' }));
-      T.src.items.forEach(it => b.append(h('div', { className: 'row' },
-        h('span', { className: 'nm', textContent: it.name + ' - ' + qtyText(it.qty, it.unit) }),
-        h('button', { textContent: 'Pick', onclick: () => pickFromSource('item', it.id) }))));
-      T.src.tools.forEach(t => b.append(h('div', { className: 'row' },
-        h('span', { className: 'nm', textContent: t.name + ' (' + t.id + ') - ' + (t.status === 'Borrowed' ? 'borrowed by ' + t.borrower : 'available') }),
-        h('button', { textContent: 'Pick', onclick: () => pickFromSource('tool', t.id) }))));
-    }
-
-    // ----- Search tab -----
-    function loadStock() {
-      if (stockCache && Date.now() - stockCache.t < 60000) { renderSearch(); return; }
-      if (!isConfigured()) { say('Set your Google Apps Script /exec URL in config.js first.', false); return; }
-      say('Loading...');
-      callServer('getStock').then(d => {
-        stockCache = { t: Date.now(), data: d };
-        say('');
-        renderSearch();
-      }).catch(fail);
-    }
-
-    function renderSearch() {
-      const out = $('qRes');
-      out.innerHTML = '';
-      if (!stockCache) return;
-      const d = stockCache.data;
-      const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-      if (!words.length) {
-        out.append(h('p', { className: 'muted', textContent: d.items.length + ' items and ' + d.tools.length + ' tools. Start typing to find where something is.' }));
-        return;
-      }
-      const hit = s => words.every(w => s.includes(w));
-      const rows = [];
-      d.items.forEach(it => { if (hit((it.name + ' ' + it.location + ' ' + it.id).toLowerCase())) rows.push({ type: 'item', x: it }); });
-      d.tools.forEach(t => { if (hit((t.name + ' ' + t.location + ' ' + t.id).toLowerCase())) rows.push({ type: 'tool', x: t }); });
-      if (!rows.length) { out.append(h('p', { className: 'muted', textContent: 'No match.' })); return; }
-      rows.slice(0, 50).forEach(r => {
-        const x = r.x;
-        const sub = r.type === 'item'
-          ? (x.location || 'no location') + ' - ' + qtyText(x.qty, x.unit) + (x.flagged ? ' - paubos na raw' : '')
-          : (x.location || 'no location') + ' - ' + (x.broken ? 'MAY SIRA' : x.status === 'Borrowed' ? 'borrowed by ' + x.borrower : 'available');
-        out.append(h('div', { className: 'res row' },
-          h('div', { className: 'nm' },
-            h('div', { className: 't', textContent: x.name + (r.type === 'tool' ? ' (' + x.id + ')' : '') }),
-            h('div', { className: 'muted', textContent: sub })),
-          h('button', { textContent: 'Open', onclick: () => { r.type === 'item' ? lookupItem(x.id) : lookup(x.id); } })));
-      });
-      if (rows.length > 50) out.append(h('p', { className: 'muted', textContent: 'Showing 50 of ' + rows.length + '. Type more to narrow down.' }));
-    }
-    $('q').addEventListener('input', renderSearch);
-
-    // ----- Home dashboard -----
-    function loadHome() {
-      const body = $('homeBody');
-      if (!isConfigured()) {
-        body.innerHTML = '';
-        body.append(h('p', { className: 'muted', textContent: 'Set your Google Apps Script /exec URL in config.js first.' }));
-        return;
-      }
-      callServer('getHome').then(hm => {
-        stockCache = { t: Date.now(), data: hm.stock };
-        showReportBanner(hm.reports);
-        say('');
-        renderHome(hm.stock, hm.locations, hm.recent || []);
-      }).catch(err => {
-        body.innerHTML = '';
-        body.append(h('p', { className: 'muted', textContent: 'Could not load the numbers. Check your connection and try again.' }),
-          h('button', { className: 'primary', textContent: 'Try again', onclick: loadHome }));
-        fail(err);
-      });
-    }
-
-    function donutSvg(parts, total) {
-      const R = 56, C = 2 * Math.PI * R;
-      let off = 0, rings = '';
-      parts.forEach(p => {
-        if (!p.n) return;
-        const len = C * p.n / total;
-        rings += '<circle cx="74" cy="74" r="' + R + '" fill="none" stroke-width="20" style="stroke:' + p.color + '" ' +
-                 'stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"/>';
-        off += len;
-      });
-      return '<svg class="donut" viewBox="0 0 148 148" role="img" aria-label="Consumable stock status">' +
-        '<circle cx="74" cy="74" r="' + R + '" fill="none" stroke-width="20" style="stroke:var(--soft)"/>' +
-        '<g transform="rotate(-90 74 74)">' + rings + '</g>' +
-        '<text x="74" y="78" text-anchor="middle" class="center-n">' + total + '</text>' +
-        '<text x="74" y="96" text-anchor="middle" class="center-l">consumables</text></svg>';
-    }
-
-    // Numbers count up from 0 when the dashboard appears.
-    function countUp(root) {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      root.querySelectorAll('.big-n, .mini b, .facts b, .donut .center-n').forEach(el => {
-        const end = parseInt(el.textContent, 10);
-        if (!isFinite(end) || end < 1 || end > 100000) return;
-        const t0 = performance.now(), dur = 700;
-        const tick = now => {
-          const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-          el.textContent = String(Math.round(end * e));
-          if (k < 1) requestAnimationFrame(tick); else el.textContent = String(end);
-        };
-        el.textContent = '0';
-        requestAnimationFrame(tick);
-      });
-    }
-
-    function actDot(a) {
-      const k = a === 'OUT' ? 'out' : a === 'IN' ? 'in' : a === 'TAKE' ? 'take' : /RESTOCK|LOCATION/.test(a) ? 'add' : /DELETED|UNDO|DAMAGED/.test(a) ? 'bad' : '';
-      return h('i', { className: 'dot ' + k });
-    }
-
-    function daysText(iso) {
-      if (!iso) return '';
-      const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
-      return d <= 0 ? 'today' : d === 1 ? '1 day' : d + ' days';
-    }
-
-    const ACT_WORDS = { OUT: 'borrowed', IN: 'returned', TAKE: 'took', 'UNDO TAKE': 'undid a take of', 'UNDO OUT': 'undid borrowing', 'UNDO IN': 'undid returning', RESTOCK: 'restocked', LOCATION: 'set the place of', DELETED: 'deleted', DAMAGED: 'reported damage on', FIXED: 'fixed' };
-
-    function activityLine(r) {
-      const a = r.action;
-      const what = a.indexOf('MOVE') === 0 ? 'moved' : a.indexOf('COUNT') === 0 ? 'counted (' + a.slice(6) + ')' : (ACT_WORDS[a] || a.toLowerCase());
-      const who = r.person || 'Admin';
-      return who + ' ' + what + ' ' + r.name + (r.location ? ' - ' + r.location : '');
-    }
-
-    function renderHome(d, locs, recent) {
-      const body = $('homeBody');
-      body.innerHTML = '';
-      const tools = d.tools, out = tools.filter(t => t.status === 'Borrowed');
-      const cons = d.items.filter(i => i.type === 'Consumable');
-      const none = cons.filter(i => i.qty === 0);
-      const low = cons.filter(i => i.qty > 0 && i.min > 0 && i.qty <= i.min);
-      const ok = cons.length - none.length - low.length;
-      const tiles = h('div', { className: 'tiles' });
-
-      // Tools
-      tiles.append(h('div', { className: 'card tools-card' },
-        h('h3', { textContent: 'Tools' }),
-        h('div', { className: 'big-n', textContent: String(tools.length) }),
-        h('div', { className: 'muted', textContent: tools.length === 1 ? 'tool in the system' : 'tools in the system' }),
-        h('div', { className: 'mini' },
-          h('div', {}, h('b', { textContent: String(tools.length - out.length) }), h('span', { textContent: 'Available' })),
-          h('div', {}, h('b', { textContent: String(out.length) }), h('span', { textContent: 'With someone' })))));
-
-      // Consumable stock donut
-      const stockCard = h('div', { className: 'card' }, h('h3', { textContent: 'Consumable stock' }));
-      if (!cons.length) {
-        stockCard.append(h('p', { className: 'muted', style: 'margin-top:10px', textContent: 'No consumables yet. Open a location, press Edit on an item and set its type to Consumable.' }));
-      } else {
-        const parts = [
-          { n: ok, color: 'var(--ink)', label: 'Enough' },
-          { n: low.length, color: 'var(--yellow)', label: 'Running low' },
-          { n: none.length, color: 'var(--bad)', label: 'Out' }
-        ];
-        const wrap = h('div', { className: 'donut-wrap' });
-        const holder = h('div');
-        holder.innerHTML = donutSvg(parts, cons.length);
-        const legend = h('div', { className: 'legend' });
-        parts.forEach(p => legend.append(h('div', {}, h('i', { style: 'background:' + p.color }), p.label, h('b', { textContent: String(p.n) }))));
-        wrap.append(holder.firstChild, legend);
-        stockCard.append(wrap);
-      }
-      tiles.append(stockCard);
-
-      // Running low (dark card)
-      const flaggedItems = d.items.filter(i => i.flagged && i.qty > 0 && !(i.min > 0 && i.qty <= i.min));
-      const brokenTools = tools.filter(t => t.broken);
-      const need = low.concat(none).sort((a, b) => (a.qty / (a.min || 1)) - (b.qty / (b.min || 1))).slice(0, 5);
-      const night = h('div', { className: 'card night span2' }, h('h3', { textContent: 'Needs restocking' }));
-      if (!need.length) night.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Everything is above its minimum. Nothing to reorder.' }));
-      need.forEach(i => night.append(h('div', { className: 'item-row' },
-        h('div', { className: 'nm' }, h('b', { textContent: i.name }), h('span', { className: 'muted', textContent: i.location || 'no location' })),
-        h('span', { className: 'pill' + (i.qty === 0 ? ' red' : ''), textContent: i.qty === 0 ? 'Out' : qtyText(i.qty, i.unit) + ' left (min ' + i.min + ')' }))));
-      flaggedItems.forEach(i => night.append(h('div', { className: 'item-row' },
-        h('div', { className: 'nm' }, h('b', { textContent: i.name }), h('span', { className: 'muted', textContent: (i.location || 'no location') + ' - sabi ni ' + (i.flagBy || 'staff') })),
-        h('span', { className: 'pill red', textContent: 'Paubos na raw' }))));
-      night.append(h('button', { textContent: 'Open stock', onclick: () => showTab('stock') }));
-      tiles.append(night);
-
-      if (brokenTools.length) {
-        const bk = h('div', { className: 'card span2' }, h('h3', { textContent: 'Tool na may sira' }));
-        brokenTools.forEach(t => bk.append(h('div', { className: 'res row' },
-          h('div', { className: 'nm' }, h('div', { className: 't', textContent: t.name }), h('div', { className: 'muted', textContent: t.note || 'May sira' })),
-          h('button', { textContent: 'Open', onclick: () => lookup(t.id) }))));
-        tiles.append(bk);
-      }
-
-      // With people
-      const people = h('div', { className: 'card span2' }, h('h3', { textContent: 'Tools with people' }));
-      if (!out.length) people.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Nothing is borrowed right now.' }));
-      out.forEach(t => people.append(h('div', { className: 'res row' },
-        h('div', { className: 'nm' }, h('div', { className: 't', textContent: t.name }), h('div', { className: 'muted', textContent: 'with ' + t.borrower + (t.since ? ' for ' + daysText(t.since) : '') + ' - belongs in ' + (t.location || 'no rack') })),
-        h('button', { textContent: 'Open', onclick: () => lookup(t.id) }))));
-      tiles.append(people);
-
-      // Recent activity
-      const rc = h('div', { className: 'card span2 recent' }, h('h3', { textContent: 'Recent activity' }));
-      if (!recent || !recent.length) rc.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Nothing yet.' }));
-      (recent || []).slice(0, 8).forEach(r => rc.append(h('div', { className: 'res row' },
-        h('div', { className: 'nm' }, actDot(r.action), h('span', { textContent: activityLine(r) })),
-        h('span', { className: 'when', textContent: r.time ? new Date(r.time).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '' }))));
-      tiles.append(rc);
-      body.append(tiles);
-
-      body.append(h('div', { className: 'facts', style: 'margin-top:16px' },
-        h('div', {}, h('b', { textContent: String(locs.length) }), h('span', { textContent: 'Locations' })),
-        h('div', {}, h('b', { textContent: String(d.items.length) }), h('span', { textContent: 'Items' })),
-        h('div', {}, h('b', { textContent: String(tools.length) }), h('span', { textContent: 'Tools' }))));
-      countUp(body);
-    }
-
-    // ----- Stock tab (consumables) -----
-    function restockRow(it, after) {
-      const n = qtyInput(it.unit, { placeholder: 'Qty to add', className: 'qty', style: 'width:120px' });
-      return h('div', { className: 'row' }, n, h('span', { className: 'unit', textContent: it.unit || 'pcs' }),
-        h('button', { className: 'primary', textContent: 'Restock (+)', onclick: () => act('restock', [it.id, n.value, 'restock'], after) }));
-    }
-
-    function loadStockTab(doneMsg) {
-      if (!isConfigured()) { say('Set your Google Apps Script /exec URL in config.js first.', false); return; }
-      if (!doneMsg) say('Loading...');
-      callServer('getStock').then(d => {
-        stockCache = { t: Date.now(), data: d };
-        if (doneMsg) say(doneMsg, true); else say('');
-        renderStockTab();
-      }).catch(fail);
-    }
-
-    function renderStockTab() {
-      const out = $('sRes'), low = $('lowBox');
-      out.innerHTML = ''; low.innerHTML = '';
-      if (!stockCache) return;
-      const all = stockCache.data.items.filter(i => i.type === 'Consumable');
-      const lows = all.filter(i => i.min > 0 && i.qty <= i.min);
-      if (lows.length) {
-        low.append(h('h4', { textContent: 'Low stock (' + lows.length + ')' }));
-        lows.forEach(i => low.append(h('div', { className: 'low' },
-          h('strong', { textContent: i.name }), ' - ' + qtyText(i.qty, i.unit) + ' left (min ' + i.min + ') at ' + (i.location || 'no location') + (i.flagged ? ' - paubos na raw' : ''))));
-      }
-      const words = $('sq').value.toLowerCase().split(/\s+/).filter(Boolean);
-      const rows = all.filter(i => words.every(w => (i.name + ' ' + i.location).toLowerCase().includes(w)));
-      out.append(h('h4', { textContent: 'Consumables (' + rows.length + ')' }));
-      if (!all.length) out.append(h('p', { className: 'muted', textContent: 'No consumables yet. Open a location, then Edit an item and set its type to Consumable.' }));
-      rows.forEach(i => {
-        const r = h('div', { className: 'res' });
-        const top = h('div', { className: 'row' },
-          h('div', { className: 'nm' },
-            h('div', { className: 't', textContent: i.name }),
-            h('div', { className: 'muted', textContent: (i.location || 'no location') + ' - ' + qtyText(i.qty, i.unit) + (i.min ? ' (min ' + i.min + ')' : '') + (i.flagged ? ' - paubos na raw' : '') })),
-          h('button', { textContent: 'Open', onclick: () => lookupItem(i.id) }));
-        r.append(top, restockRow(i, res => loadStockTab(res.msg)));
-        out.append(r);
-      });
-    }
-    $('sq').addEventListener('input', renderStockTab);
-
-    function loadUsage() {
-      const out = $('uRes');
-      out.textContent = 'Loading...';
-      callServer('getUsageReport', Number($('uDays').value)).then(r => {
-        out.innerHTML = '';
-        if (!r.rows.length) { out.append(h('p', { className: 'muted', textContent: 'No consumables yet.' })); return; }
-        r.rows.forEach(x => {
-          const left = x.daysLeft === null ? 'no use in this period' : 'about ' + x.daysLeft + ' days left';
-          out.append(h('div', { className: 'res' },
-            h('div', { className: 't', textContent: x.name + ' (' + (x.location || 'no location') + ')' }),
-            h('div', { className: 'muted', textContent: 'Taken: ' + qtyText(x.taken, x.unit) + ' in ' + r.days + ' days (' + x.perWeek + ' per week, ' + x.takes + ' times)' }),
-            h('div', { className: 'muted', textContent: 'Now: ' + qtyText(x.qty, x.unit) + (x.min ? ' (min ' + x.min + ')' : '') + ' - ' + left })));
-        });
-        if (r.shrink.length) {
-          out.append(h('h4', { textContent: 'Missing at count' }));
-          r.shrink.forEach(x => out.append(h('div', { className: 'low' }, h('strong', { textContent: x.name }), ' - ' + qtyText(x.lost, x.unit) + ' missing found when counting')));
-        }
-      }).catch(fail);
-    }
-
-    // ----- Count a location -----
-    const C = { loc: null, vals: {} };
-
-    function startCount() {
-      const v = $('cLoc').value.trim();
-      if (!v) { say('Choose a location to count.', false); return; }
-      say('One moment...');
-      callServer('getLocation', v).then(r => {
-        if (!r.found) { say('Location not found.', false); return; }
-        say('');
-        C.loc = r; C.vals = {};
-        renderCount();
-      }).catch(fail);
-    }
-
-    function renderCount() {
-      const b = $('cBody');
-      b.innerHTML = '';
-      const r = C.loc;
-      if (!r) return;
-      b.append(h('h4', { textContent: 'Counting: ' + r.name }));
-      if (!r.items.length) { b.append(h('p', { className: 'muted', textContent: 'No items recorded here.' })); return; }
-      b.append(h('p', { className: 'muted', textContent: 'Type what you actually counted. Leave blank to skip an item.' }));
-      const inputs = {};
+      box.append(h('h3', { textContent: 'Mga gamit (' + r.items.length + ')' }));
+      if (!r.items.length) box.append(h('p', { className: 'muted', textContent: 'Walang nakalagay dito.' }));
       r.items.forEach(it => {
-        const inp = qtyInput(it.unit, { placeholder: 'Counted', className: 'qty', value: C.vals[it.id] || '' });
-        inputs[it.id] = inp;
-        b.append(h('div', { className: 'row' }, h('span', { className: 'nm', textContent: it.name + ' (listed: ' + qtyText(it.qty, it.unit) + ')' }), inp));
-      });
-      b.append(h('button', { className: 'primary', textContent: 'Review', onclick: () => {
-        const pairs = [];
-        for (const it of r.items) {
-          const raw = inputs[it.id].value.trim();
-          C.vals[it.id] = raw;
-          if (raw === '') continue;
-          const n = Number(raw);
-          if (!(n >= 0) || (!isDecUnit(it.unit) && Math.floor(n) !== n) || Math.abs(n * 100 - Math.round(n * 100)) > 1e-7) { say(it.name + ': counted must be ' + (isDecUnit(it.unit) ? 'a number (up to 2 decimals)' : 'a whole number') + ', 0 or more.', false); return; }
-          pairs.push([it.id, n]);
+        const row = h('div', { className: 'item' },
+          h('div', { className: 'nm' }, it.name, h('div', { className: 'muted', textContent: 'Dami: ' + fmt(it.qty, it.unit) + (it.category ? ' \u00B7 ' + it.category : '') }), itemBadge(it), basketBtn(it), lowButton(it, m => showLocation(raw, m))));
+        if (it.type === 'Consumable') {
+          row.append(button('Kumuha', 'main', () => takePanel(it, m => showLocation(raw, m), names)));
         }
-        reviewCount(pairs);
-      } }), h('button', { textContent: 'Cancel', onclick: () => { C.loc = null; b.innerHTML = ''; say(''); } }));
-    }
-
-    function reviewCount(pairs) {
-      const b = $('cBody');
-      b.innerHTML = '';
-      const byId = {};
-      C.loc.items.forEach(it => { byId[it.id] = it; });
-      const diffs = pairs.filter(p => byId[p[0]].qty !== p[1]);
-      b.append(h('h4', { textContent: 'Review: ' + C.loc.name }));
-      if (!diffs.length) {
-        b.append(h('p', { textContent: 'Everything matches what you counted. No changes needed.' }),
-          h('button', { className: 'primary', textContent: 'Done', onclick: () => { C.loc = null; b.innerHTML = ''; say(''); } }));
-        return;
-      }
-      diffs.forEach(p => {
-        const it = byId[p[0]], d = p[1] - it.qty;
-        b.append(h('div', { className: 'low' }, h('strong', { textContent: it.name }), ': ' + it.qty + ' -> ' + p[1] + ' ' + (it.unit || 'pcs') + ' (' + (d > 0 ? '+' : '') + Math.round(d * 100) / 100 + ')'));
-      });
-      b.append(
-        h('button', { className: 'primary', textContent: 'Apply ' + diffs.length + ' change(s)', onclick: () => act('applyCount', [diffs], r => {
-          C.loc = null; b.innerHTML = ''; $('cLoc').value = '';
-          loadStockTab(r.msg);
-        }) }),
-        h('button', { textContent: 'Back', onclick: renderCount }));
-    }
-
-    // ----- Manage Lists -----
-    function showManage(mode) { manageMode = mode; refreshManage(); }
-
-    function refreshManage() {
-      manage.innerHTML = '';
-      if (manageMode === 'locations') {
-        callServer('listLocations').then(renderManageLocations).catch(fail);
-      } else if (manageMode === 'tools') {
-        callServer('listTools').then(renderManageTools).catch(fail);
-      } else if (manageMode === 'items') {
-        callServer('getStock').then(d => renderManageItems(d.items)).catch(fail);
-      } else if (manageMode === 'reports') {
-        callServer('listReports').then(list => { renderManageReports(list); showReportBanner(list); }).catch(fail);
-      } else if (manageMode === 'staff') {
-        callServer('getStaff').then(r => renderManageStaff(r.names)).catch(fail);
-      }
-    }
-
-    function renderManageLocations(list) {
-      manage.innerHTML = '';
-      manage.append(h('h4', { textContent: 'Locations (' + list.length + ')' }));
-      if (!list.length) manage.append(h('p', { className: 'muted', textContent: 'No locations yet.' }));
-      list.forEach(l => {
-        const row = h('div', { className: 'row' });
-        const draw = () => {
-          row.innerHTML = '';
-          row.append(
-            h('span', { className: 'nm', textContent: l.name + ' (' + l.items + ' items, ' + l.tools + ' tools)' }),
-            h('button', { textContent: 'Open', onclick: () => openLocation(l.id) }),
-            h('button', { textContent: 'Rename', onclick: () => editNameUi(row, l.name, draw, v => act('renameLocation', [l.id, v], refreshManage)) }),
-            h('button', { textContent: 'Label', onclick: () => { makeLocLabel(l.id, l.name); say('Label added at the bottom of the page.', true); } }),
-            confirmButton('Delete', 'Tap again', () => act('deleteLocation', [l.id], refreshManage)));
-        };
-        draw();
-        manage.append(row);
-      });
-    }
-
-    function renderManageStaff(names) {
-      manage.innerHTML = '';
-      manage.append(h('h4', { textContent: 'Staff names (' + names.length + ')' }),
-        h('p', { className: 'muted', textContent: 'These show as buttons on the staff page, so nobody has to type a name. A name that is not here is saved as "Bisita: name".' }));
-      const input = h('input', { placeholder: 'Name (for example Juan Dela Cruz)' });
-      const add = () => { const v = input.value.trim(); if (!v) return; act('addStaff', [v], refreshManage); };
-      input.onkeydown = e => { if (e.key === 'Enter') add(); };
-      manage.append(input, h('button', { className: 'primary', textContent: 'Add name', onclick: add }));
-      if (!names.length) manage.append(h('p', { className: 'muted', textContent: 'No names yet. Until you add some, staff type their own name.' }));
-      names.forEach(n => manage.append(h('div', { className: 'row' },
-        h('span', { className: 'nm', textContent: n }),
-        confirmButton('Remove', 'Tap again', () => act('removeStaff', [n], refreshManage)))));
-    }
-
-    function renderManageTools(list) {
-      manage.innerHTML = '';
-      manage.append(h('h4', { textContent: 'Tools (' + list.length + ')' }));
-      if (!list.length) manage.append(h('p', { className: 'muted', textContent: 'No tools yet.' }));
-      list.forEach(t => {
-        const row = h('div', { className: 'row' });
-        const where = t.status === 'Borrowed' ? 'borrowed by ' + t.borrower : (t.location || 'no location');
-        const draw = () => {
-          row.innerHTML = '';
-          row.append(
-            h('span', { className: 'nm', textContent: t.name + ' (' + t.id + ') - ' + where + (t.broken ? ' - MAY SIRA' : '') }),
-            h('button', { textContent: 'Open', onclick: () => lookup(t.id) }),
-            h('button', { textContent: 'Rename', onclick: () => editNameUi(row, t.name, draw, v => act('renameTool', [t.id, v], refreshManage)) }),
-            h('button', { textContent: 'Label', onclick: () => { makeLabel(t.id, t.name); say('Label added at the bottom of the page.', true); } }),
-            confirmButton('Delete', 'Tap again', () => act('deleteTool', [t.id], refreshManage)));
-        };
-        draw();
-        manage.append(row);
-      });
-    }
-
-    function renderManageItems(list) {
-      manage.innerHTML = '';
-      manage.append(h('h4', { textContent: 'Items (' + list.length + ')' }));
-      if (!list.length) manage.append(h('p', { className: 'muted', textContent: 'No items yet. Open a location to add items.' }));
-      list.forEach(it => {
-        manage.append(h('div', { className: 'row' },
-          h('span', { className: 'nm', textContent: it.name + ' (' + it.id + ') - ' + (it.location || 'no location') + ' - ' + qtyText(it.qty, it.unit) + (it.type === 'Consumable' ? ' - consumable' : '') + (it.flagged ? ' - paubos na raw' : '') }),
-          h('button', { textContent: 'Open', onclick: () => lookupItem(it.id) }),
-          h('button', { textContent: 'Label', onclick: () => { makeItemLabel(it.id, it.name, it.type); say('Label added at the bottom of the page.', true); } })));
-      });
-    }
-
-    // ----- Problem reports from staff -----
-    function showReportBanner(list) {
-      const n = list.filter(r => r.status !== 'Done').length;
-      const box = $('repBanner');
-      box.innerHTML = '';
-      if (!n) { box.style.display = 'none'; return; }
-      box.style.display = 'block';
-      box.append(h('button', {
-        className: 'warn', style: 'width:100%;text-align:left;cursor:pointer;margin:0 0 12px',
-        textContent: n + ' bagong report mula sa staff. Pindutin para basahin.',
-        onclick: () => { showTab('manage'); showManage('reports'); }
-      }));
-    }
-
-    function loadReportBanner() {
-      if (!isConfigured()) return;
-      callServer('listReports').then(showReportBanner).catch(() => {});
-    }
-
-    function renderManageReports(list) {
-      manage.innerHTML = '';
-      const open = list.filter(r => r.status !== 'Done');
-      manage.append(h('h4', { textContent: 'Reports (' + open.length + ' new, ' + (list.length - open.length) + ' done)' }));
-      if (!list.length) manage.append(h('p', { className: 'muted', textContent: 'No reports yet.' }));
-      open.concat(list.filter(r => r.status === 'Done')).forEach(r => {
-        const when = r.time ? new Date(r.time).toLocaleString() : '';
-        const box = h('div', { className: 'res' },
-          h('div', { className: 't', textContent: r.id + (r.who ? ' - ' + r.who : '') + (r.status === 'Done' ? ' (done)' : '') }),
-          h('div', { className: 'muted', textContent: when + (r.about ? ' - ' + r.about : '') }),
-          h('p', { textContent: r.message }));
-        if (r.status !== 'Done') box.append(h('button', { textContent: 'Mark done', onclick: () => act('resolveReport', [r.id], () => refreshManage()) }));
-        manage.append(box);
-      });
-    }
-
-    // ----- Printable QR Labels -----
-    function makeQr(parent, link) {
-      // Drawn large (256px) and scaled down by CSS, so it stays sharp when printed.
-      new QRCode(parent, { text: link, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M });
-    }
-
-    function makeLinkLabel(link, kind, title, sub, hint, key) {
-      const d = h('div', { className: 'label' });
-      const q = h('div', { className: 'qr' });
-      makeQr(q, link);
-      if (kind) d.append(h('div', { className: 'tag', textContent: kind }));
-      d.append(q,
-        h('div', { className: 'title', textContent: title }),
-        h('div', { className: 'code', textContent: sub }),
-        h('div', { className: 'hint', textContent: hint }),
-        // Not printed (see .no-print): lets you drop a label you do not want on the sheet.
-        h('button', { className: 'xbtn no-print', textContent: '\u2715 Remove this label', onclick: () => {
-          d.remove();
-          if (key) { PK.sel.delete(key); if (PK.loaded) renderPicker(); }   // keep the tick list in step
-        } }));
-      $('labels').appendChild(d);
-    }
-
-    function setLabelSize() {
-      const v = $('labelSize').value;
-      $('labels').className = 'size-' + v;
-      try { localStorage.setItem('tt_label_size', v); } catch (_) {}
-    }
-
-    function makeLabel(id, name) {
-      makeLinkLabel(SITE_BASE_URL + 'view.html?id=' + encodeURIComponent(id), 'TOOL', name, id, 'I-scan para hiramin o isauli', id);
-    }
-    // Words in a location's name that decide its tag (Drawer 3 -> DRAWER, Rack A -> RACK ...)
-    const LOC_WORDS = [['drawer', 'DRAWER'], ['shelf', 'SHELF'], ['shelves', 'SHELF'], ['rack', 'RACK'], ['cabinet', 'CABINET'],
-                       ['locker', 'LOCKER'], ['bin', 'BIN'], ['box', 'BOX'], ['room', 'ROOM'], ['bodega', 'BODEGA'], ['warehouse', 'WAREHOUSE']];
-    function locTag(name) {
-      const mode = $('locTag').value;
-      if (mode === 'none') return '';
-      if (mode !== 'auto') return mode.toUpperCase();
-      const n = String(name || '').toLowerCase();
-      for (const [word, tag] of LOC_WORDS) {
-        if (new RegExp('(^|[^a-z])' + word).test(n)) return tag;
-      }
-      return 'LOCATION';
-    }
-    function setLocTag() { try { localStorage.setItem('tt_loc_tag', $('locTag').value); } catch (_) {} }
-
-    function makeLocLabel(id, name) {
-      makeLinkLabel(SITE_BASE_URL + 'view.html?loc=' + encodeURIComponent(id), locTag(name), name, id, 'I-scan para makita ang laman', id);
-    }
-    function makeItemLabel(id, name, type) {
-      const c = type === 'Consumable';
-      makeLinkLabel(SITE_BASE_URL + 'view.html?item=' + encodeURIComponent(id), c ? 'CONSUMABLE' : 'ITEM', name, id,
-        c ? 'I-scan para kumuha' : 'I-scan para sa detalye', id);
-    }
-
-    function addToolUi() {
-      say('One moment...');
-      callServer('addTool', $('newName').value).then(r => {
-        if (!r.ok) { say(r.msg, false); return; }
-        makeLabel(r.id, r.name);
-        $('newName').value = '';
-        stockCache = null;
-        say('Added: ' + r.id + ' - ' + r.name + '. Label is at the bottom of the page.', true);
-        loadPicker();
-        if (manageMode === 'tools') refreshManage();
-      }).catch(fail);
-    }
-
-    function addLocationUi() {
-      say('One moment...');
-      callServer('addLocation', $('newLoc').value).then(r => {
-        if (!r.ok) { say(r.msg, false); return; }
-        makeLocLabel(r.id, r.name);
-        $('newLoc').value = '';
-        say((r.existed ? 'Already exists: ' : 'Added: ') + r.name + '. Label is at the bottom of the page.', true);
-        loadLocs();
-        loadPicker();
-        if (manageMode === 'locations') refreshManage();
-      }).catch(fail);
-    }
-
-    // ----- Label picker: tick what to print -----
-    const PK = { rows: [], sel: new Set(), kind: 'all', loaded: false };
-
-    function loadPicker() {
-      if (!isConfigured()) { $('pkList').textContent = 'Set your Google Apps Script /exec URL in config.js first.'; return; }
-      Promise.all([callServer('listLocations'), callServer('getStock')]).then(([locs, stock]) => {
-        const rows = [{ key: 'SEARCH', kind: 'search', name: 'Search QR (hanapin ang gamit)', sub: 'one QR for the whole place' }];
-        locs.forEach(l => rows.push({ key: l.id, kind: 'rack', name: l.name, sub: l.id }));
-        stock.tools.forEach(t => rows.push({ key: t.id, kind: 'tool', name: t.name, sub: t.id + (t.location ? ' - ' + t.location : '') }));
-        stock.items.forEach(i => rows.push({ key: i.id, kind: 'item', type: i.type, name: i.name,
-          sub: i.id + ' - ' + (i.location || 'no location') + (i.type === 'Consumable' ? ' - consumable' : '') }));
-        PK.rows = rows; PK.loaded = true;
-        renderPicker();
-      }).catch(err => { $('pkList').textContent = 'Could not load the list: ' + (err && err.message ? err.message : err); });
-    }
-
-    function pickShown() {
-      const words = $('pkq').value.toLowerCase().split(/\s+/).filter(Boolean);
-      return PK.rows.filter(r => {
-        if (PK.kind !== 'all' && r.kind !== PK.kind && !(PK.kind === 'rack' && r.kind === 'search')) return false;
-        const hay = (r.name + ' ' + r.sub).toLowerCase();
-        return words.every(w => hay.includes(w));
-      });
-    }
-
-    function updatePickCount() {
-      const n = PK.sel.size;
-      $('pkShow').textContent = 'Show labels (' + n + ')';
-      $('pkPrint').textContent = 'Print (' + n + ')';
-      $('pkShow').disabled = $('pkPrint').disabled = n === 0;
-    }
-
-    function renderPicker() {
-      document.querySelectorAll('#pkChips .chip').forEach(b => b.classList.toggle('active', b.dataset.k === PK.kind));
-      const box = $('pkList');
-      box.innerHTML = '';
-      const rows = pickShown();
-      if (!rows.length) box.append(h('p', { className: 'muted', textContent: 'Nothing to show.' }));
-      rows.forEach(r => {
-        const cb = h('input', { type: 'checkbox', checked: PK.sel.has(r.key) });
-        const row = h('label', { className: 'pk' + (cb.checked ? ' on' : '') },
-          cb, h('div', { className: 'nm' }, h('div', { className: 't', textContent: r.name }), h('div', { className: 'muted', textContent: r.sub })));
-        cb.onchange = () => {
-          if (cb.checked) PK.sel.add(r.key); else PK.sel.delete(r.key);
-          row.classList.toggle('on', cb.checked);
-          updatePickCount();
-        };
+        rows.push({ el: row, q: it.name.toLowerCase() });
         box.append(row);
       });
-      updatePickCount();
+
+      if (r.tools.length) {
+        box.append(h('h3', { textContent: 'Mga tool (' + r.tools.length + ')' }));
+        r.tools.forEach(t => {
+          const st = t.broken ? 'May sira' : t.status === 'Borrowed' ? 'Hawak ni ' + t.borrower : 'Available';
+          const trow = h('div', { className: 'item' },
+            h('div', { className: 'nm' }, t.name, h('div', { className: 'muted', textContent: st })),
+            h('a', { className: 'btn', style: 'width:auto;margin:0;padding:12px 16px', href: 'view.html?id=' + encodeURIComponent(t.id), textContent: 'Buksan' }));
+          rows.push({ el: trow, q: t.name.toLowerCase() });
+          box.append(trow);
+        });
+      }
+      note(msg);
     }
 
-    function pickAllShown() { pickShown().forEach(r => PK.sel.add(r.key)); renderPicker(); }
-    function pickClear() { PK.sel.clear(); renderPicker(); }
-
-    // Builds labels for the ticked rows only (locations, then tools, then items).
-    function pickShow() {
-      clearLabels();
-      const order = { search: 0, rack: 1, tool: 2, item: 3 };
-      const chosen = PK.rows.filter(r => PK.sel.has(r.key)).sort((a, b) => order[a.kind] - order[b.kind]);
-      chosen.forEach(r => {
-        if (r.kind === 'rack') makeLocLabel(r.key, r.name);
-        else if (r.kind === 'tool') makeLabel(r.key, r.name);
-        else if (r.kind === 'item') makeItemLabel(r.key, r.name, r.type);
-        else makeLinkLabel(SITE_BASE_URL + 'view.html?search=1', 'HANAPIN', 'Search', 'Hanapin ang gamit', 'I-scan para hanapin kung nasaan ang gamit', 'SEARCH');
-      });
-      say(chosen.length + ' label(s) ready below. Press \u2715 on any you do not want.', true);
-      return chosen.length;
+    // ----- Single item QR -----
+    async function showItem(id, msg) {
+      const [it, names] = await Promise.all([callServer('getItem', id), staffNames()]);
+      box.innerHTML = '';
+      if (!it.found) { box.textContent = 'Hindi nahanap ang item na ito.'; return; }
+      about = 'Item: ' + it.name + ' (' + it.id + ')';
+      basketBack = m => showItem(id, m);
+      box.append(h('h2', { textContent: it.name }), h('div', { className: 'muted', textContent: it.id }),
+        h('p', { textContent: 'Dami: ' + fmt(it.qty, it.unit) + (it.category ? ' \u00B7 ' + it.category : '') }), itemBadge(it),
+        h('p', {}, 'Nasa: ', locLink(it.location, it.locationId)));
+      if (it.type === 'Consumable') box.append(button('Kumuha', 'main', () => takePanel(it, m => showItem(id, m), names)), basketBtn(it), lowButton(it, m => showItem(id, m)));
+      note(msg);
     }
 
-    function pickPrint() {
-      if (!pickShow()) return;
-      if (!LABEL_URL_OK && !window.confirm('Ang mga label ay tututuro sa:\n' + SITE_BASE_URL + '\n\nHindi ito ang address na gamit mo ngayon. Tama ba ito?')) return;
-      setTimeout(() => window.print(), 400);   // let the QR codes finish drawing
-    }
-
-    $('pkq').addEventListener('input', renderPicker);
-    document.querySelectorAll('#pkChips .chip').forEach(b => b.onclick = () => { PK.kind = b.dataset.k; renderPicker(); });
-
-    function clearLabels() { $('labels').innerHTML = ''; }
-
-    // ----- Android Camera + QR / Barcode Scanner (html5-qrcode + Native BarcodeDetector) -----
-    const SCANNER_LIBS = [
-      'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js',
-      'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js'
-    ];
-    let scannerLibPromise = null;
-    let qrScanner = null;
-    let scanBusy = false;
-    let camerasList = [];
-    let currentCamIdx = -1;
-    let torchOn = false;
-    let lastScan = { text: '', t: 0 };
-
-    function loadScript(urls) {
-      return new Promise((resolve, reject) => {
-        const tryNext = i => {
-          if (i >= urls.length) { reject(new Error('Could not load barcode/QR scanner library.')); return; }
-          const s = document.createElement('script');
-          s.src = urls[i];
-          s.onload = () => resolve();
-          s.onerror = () => { s.remove(); tryNext(i + 1); };
-          document.head.appendChild(s);
-        };
-        tryNext(0);
-      });
-    }
-
-    function ensureScannerLib() {
-      if (typeof Html5Qrcode === 'function') return Promise.resolve();
-      if (!scannerLibPromise) {
-        scannerLibPromise = loadScript(SCANNER_LIBS).catch(e => { scannerLibPromise = null; throw e; });
-      }
-      return scannerLibPromise;
-    }
-
-    function supportedFormats() {
-      const F = Html5QrcodeSupportedFormats;
-      return [
-        F.QR_CODE, F.CODE_128, F.CODE_39, F.CODE_93,
-        F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E,
-        F.ITF, F.CODABAR, F.DATA_MATRIX
-      ];
-    }
-
-    function showCamHelp(text) {
-      const box = $('camHelp');
-      if (!text) {
-        box.style.display = 'none';
-        box.textContent = '';
-      } else {
-        box.style.display = 'block';
-        box.textContent = text;
-      }
-    }
-
-    function explainCameraError(err) {
-      const raw = String((err && (err.name || err.message)) || err || '');
-      if (!window.isSecureContext) {
-        return 'Camera requires HTTPS. Open this app from your https:// GitHub Pages link rather than a local file.';
-      }
-      if (/NotAllowedError|PermissionDeniedError|permission/i.test(raw)) {
-        return 'Camera permission was denied. On Android Chrome: tap the tune/sliders icon (or lock icon) to the left of the address bar -> Permissions -> Camera -> Allow, then tap "Scan with camera" again. Also ensure Chrome has Camera enabled in Android Settings -> Apps -> Chrome -> Permissions.';
-      }
-      if (/NotFoundError|DevicesNotFoundError/i.test(raw)) {
-        return 'No camera was detected on this device. Use "Scan from photo" or type the ID above.';
-      }
-      if (/NotReadableError|TrackStartError/i.test(raw)) {
-        return 'The camera is currently busy in another app or browser tab. Close other camera apps and try again.';
-      }
-      return 'Could not start camera (' + raw + '). Try "Scan from photo" instead.';
-    }
-
-    async function startCamera(preferredDeviceId) {
-      await stopCamera();
-      showCamHelp('');
-      scanBusy = false;
-      torchOn = false;
-      lastScan = { text: '', t: 0 };
-
-      if (!window.isSecureContext) {
-        showCamHelp(explainCameraError('InsecureContext'));
-        return;
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showCamHelp('This browser does not support live camera access. Open this link in Chrome on Android, or use "Scan from photo".');
-        return;
-      }
-
-      try {
-        await ensureScannerLib();
-      } catch (e) {
-        showCamHelp('Could not load scanner library. Check your internet connection.');
-        return;
-      }
-
-      $('camBox').style.display = 'block';
-      qrScanner = new Html5Qrcode('reader', {
-        formatsToSupport: supportedFormats(),
-        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-        verbose: false
-      });
-
-      const scanConfig = {
-        fps: 12,
-        qrbox: (viewWidth, viewHeight) => {
-          const edge = Math.floor(Math.min(viewWidth, viewHeight) * 0.75);
-          return { width: Math.max(180, edge), height: Math.max(140, Math.floor(edge * 0.75)) };
-        }
+    // ----- Search -----
+    async function initSearch() {
+      about = 'Search page';
+      const d = await callServer('getStock');
+      box.innerHTML = '';
+      box.append(h('h2', { textContent: 'Hanapin ang gamit' }));
+      basketBack = () => initSearch();
+      const q = h('input', { placeholder: 'I-type ang pangalan...', autocomplete: 'off' });
+      const cats = Array.from(new Set(d.items.concat(d.tools).map(x => x.category).filter(Boolean))).sort();
+      let cat = '';
+      const catBox = h('div', { className: 'chips' });
+      const drawCats = () => {
+        catBox.innerHTML = '';
+        if (!cats.length) return;
+        [''].concat(cats).forEach(c => catBox.append(h('button', { type: 'button', className: 'chip' + (cat === c ? ' sel' : ''), textContent: c || 'Lahat', onclick: () => { cat = c; drawCats(); render(); } })));
       };
-
-      const onDecoded = async decodedText => {
-        if (!decodedText) return;
-        if (activeTab === 'transfer') {
-          // Transfer needs several scans in a row: keep the camera on, ignore the same code for 2.5s.
-          const now = Date.now();
-          if (decodedText === lastScan.text && now - lastScan.t < 2500) return;
-          lastScan = { text: decodedText, t: now };
-          if (navigator.vibrate) navigator.vibrate(80);
-          handleScan(decodedText);
+      const freqBox = h('div');
+      const out = h('div');
+      box.append(q, catBox, freqBox, out);
+      // The things this phone's owner takes most often, one tap away.
+      const mine = topFreq(5).map(f => d.items.find(i => i.id === f.id)).filter(i => i && i.type === 'Consumable' && i.qty > 0);
+      if (mine.length) {
+        freqBox.append(h('h3', { textContent: 'Madalas mong kunin' }));
+        mine.forEach(i => freqBox.append(h('div', { className: 'item' },
+          h('div', { className: 'nm' }, h('strong', { textContent: i.name }), h('div', { className: 'muted' }, locLink(i.location, i.locationId), ' - Dami: ' + fmt(i.qty, i.unit)), basketBtn(i)),
+          button('Kumuha', 'main', async () => takePanel(i, () => initSearch(), await staffNames())))));
+      }
+      const render = () => {
+        out.innerHTML = '';
+        const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+        freqBox.style.display = words.length || cat ? 'none' : '';
+        if (!words.length && !cat) {
+          out.append(h('p', { className: 'muted', textContent: d.items.length + ' items at ' + d.tools.length + ' tools. Mag-type para hanapin kung nasaan.' }));
           return;
         }
-        if (scanBusy) return;
-        scanBusy = true;
-        if (navigator.vibrate) navigator.vibrate(80);
-        await stopCamera();
-        handleScan(decodedText);
+        const hit = s => words.every(w => s.includes(w));
+        const inCat = x => !cat || x.category === cat;
+        const rows = [];
+        d.items.forEach(x => { if (inCat(x) && hit((x.name + ' ' + x.location + ' ' + x.id + ' ' + (x.category || '')).toLowerCase())) rows.push({ t: 'item', x: x }); });
+        d.tools.forEach(x => { if (inCat(x) && hit((x.name + ' ' + x.location + ' ' + x.id + ' ' + (x.category || '')).toLowerCase())) rows.push({ t: 'tool', x: x }); });
+        if (!rows.length) { out.append(h('p', { className: 'muted', textContent: 'Walang nahanap.' })); return; }
+        rows.slice(0, 50).forEach(r => {
+          const x = r.x;
+          const cat2 = x.category ? ' \u00B7 ' + x.category : '';
+          const tail = cat2 + (r.t === 'item' ? ' - Dami: ' + fmt(x.qty, x.unit) : ' - ' + (x.broken ? 'may sira' : x.status === 'Borrowed' ? 'hawak ni ' + x.borrower : 'available'));
+          out.append(h('div', { className: 'item' },
+            h('div', { className: 'nm' }, h('strong', { textContent: x.name }),
+              h('div', { className: 'muted' }, locLink(x.location, x.locationId), tail))));
+        });
+        if (rows.length > 50) out.append(h('p', { className: 'muted', textContent: 'Unang 50 lang ang pinapakita. Dagdagan ang tinype.' }));
       };
+      q.addEventListener('input', render);
+      drawCats();
+      render();
+    }
 
-      try {
-        const cameraTarget = preferredDeviceId
-          ? { deviceId: { exact: preferredDeviceId } }
-          : { facingMode: 'environment' };
-        await qrScanner.start(cameraTarget, scanConfig, onDecoded, () => {});
-      } catch (firstErr) {
-        // Fallback for Android devices that reject facingMode constraints
-        try {
-          const cams = await Html5Qrcode.getCameras();
-          if (!cams || !cams.length) throw firstErr;
-          const backCam = cams.find(c => /back|rear|environment/i.test(c.label)) || cams[cams.length - 1];
-          await qrScanner.start(backCam.id, scanConfig, onDecoded, () => {});
-        } catch (secondErr) {
-          await stopCamera();
-          showCamHelp(explainCameraError(secondErr));
-          return;
+    // ----- "May problema?" footer and the Ipaalam sa admin form -----
+    let installEvt = null;
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderFoot(); });
+    window.addEventListener('appinstalled', () => { installEvt = null; renderFoot(); });
+
+    function renderFoot() {
+      const f = document.getElementById('foot');
+      f.innerHTML = '';
+      f.append(button('May problema? Ipaalam sa admin', 'small', openReport));
+      f.append(h('div', { textContent: CONTACT ? 'O tawagan si ' + CONTACT : '' }));
+      if (!standalone) {
+        if (installEvt) {
+          f.append(button('Ilagay sa home screen', 'small', async () => { installEvt.prompt(); try { await installEvt.userChoice; } catch (_) {} installEvt = null; renderFoot(); }));
+        } else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+          f.append(h('div', { className: 'install', textContent: 'Para bumukas kahit walang signal: i-tap ang Share, tapos "Add to Home Screen".' }));
         }
       }
-
-      // Populate camera switcher & flashlight controls once camera stream is active
-      try {
-        camerasList = await Html5Qrcode.getCameras();
-        $('btnSwitchCam').style.display = (camerasList && camerasList.length > 1) ? 'inline-block' : 'none';
-      } catch (_) {}
-
-      try {
-        const caps = qrScanner.getRunningTrackCameraCapabilities();
-        $('btnTorch').style.display = (caps && caps.torchFeature && caps.torchFeature().isSupported()) ? 'inline-block' : 'none';
-      } catch (_) {
-        $('btnTorch').style.display = 'none';
-      }
     }
 
-    async function switchCamera() {
-      if (!camerasList || camerasList.length < 2) return;
-      currentCamIdx = (currentCamIdx + 1) % camerasList.length;
-      await startCamera(camerasList[currentCamIdx].id);
+    // ----- "Ipaalam sa admin" form -----
+    async function openReport() {
+      const names = await staffNames();
+      box.innerHTML = '';
+      box.append(h('h2', { textContent: 'Ipaalam sa admin' }),
+        h('div', { className: 'muted', textContent: about ? 'Tungkol sa: ' + about : '' }));
+      const msg = h('textarea', { placeholder: 'Ano ang problema? (halimbawa: sira ang tool, mali ang dami, may nawawala)', maxLength: 500 });
+      const who = namePicker(names, 'Pangalan mo');
+      box.append(msg, who.el);
+      box.append(button('Ipadala', 'main', function () {
+        if (!msg.value.trim()) { errorLine('Isulat muna kung ano ang problema.'); return; }
+        const name = who.value();
+        run(this, 'reportProblem', [msg.value.trim(), name, about], () => {
+          if (name) store.set('tt_name', name);
+          box.innerHTML = '';
+          box.append(h('div', { className: 'done' },
+            h('div', { className: 'tick', textContent: '\u2714' }),
+            h('div', { className: 'big', textContent: 'Naipadala na' }),
+            h('div', { className: 'muted', textContent: 'Salamat! Makikita ito ng admin.' })),
+            button('Bumalik', 'small', () => location.reload()));
+        });
+      }));
+      box.append(button('Bumalik', 'small', () => location.reload()));
     }
 
-    async function toggleTorch() {
-      if (!qrScanner) return;
-      try {
-        const torch = qrScanner.getRunningTrackCameraCapabilities().torchFeature();
-        torchOn = !torchOn;
-        await torch.apply(torchOn);
-        $('btnTorch').textContent = torchOn ? 'Flashlight: ON' : 'Flashlight';
-      } catch (_) {}
-    }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    window.addEventListener('online', () => flushQueue());
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flushQueue(); });
 
-    async function stopCamera() {
-      $('btnSwitchCam').style.display = 'none';
-      $('btnTorch').style.display = 'none';
-      $('btnTorch').textContent = 'Flashlight';
-      if (qrScanner) {
-        const instance = qrScanner;
-        qrScanner = null;
-        try {
-          if (instance.isScanning) await instance.stop();
-        } catch (_) {}
-        try { instance.clear(); } catch (_) {}
-      }
-      $('camBox').style.display = 'none';
-    }
-
-    // Downscales high-megapixel Android photos so image decoding stays fast and avoids memory crashes
-    function normalizePhotoFile(file) {
-      return new Promise(resolve => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          URL.revokeObjectURL(url);
-          const maxSide = 1600;
-          if (Math.max(img.width, img.height) <= maxSide) { resolve(file); return; }
-          const scale = maxSide / Math.max(img.width, img.height);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          canvas.toBlob(blob => {
-            resolve(blob ? new File([blob], 'scan.jpg', { type: 'image/jpeg' }) : file);
-          }, 'image/jpeg', 0.9);
-        };
-        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
-        img.src = url;
-      });
-    }
-
-    $('photo').addEventListener('change', async e => {
-      const rawFile = e.target.files && e.target.files[0];
-      e.target.value = '';
-      if (!rawFile) return;
-      await stopCamera();
-      showCamHelp('');
-      say('Reading photo...');
-
-      try {
-        await ensureScannerLib();
-      } catch (_) {
-        say('');
-        showCamHelp('Could not load scanner library. Check your internet connection.');
+    async function init() {
+      renderFoot();
+      renderNet();
+      flushQueue();
+      if (!GAS_URL || GAS_URL.includes('PASTE_YOUR')) {
+        box.textContent = 'Hindi pa naka-set ang backend URL sa config.js.';
         return;
       }
-
-      const file = await normalizePhotoFile(rawFile);
-      const fileScanner = new Html5Qrcode('photoReaderHidden', {
-        formatsToSupport: supportedFormats(),
-        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-        verbose: false
-      });
-
       try {
-        const decodedText = await fileScanner.scanFile(file, false);
-        try { fileScanner.clear(); } catch (_) {}
-        say('');
-        handleScan(decodedText);
-      } catch (_) {
-        try { fileScanner.clear(); } catch (_) {}
-        say('');
-        showCamHelp('No QR code or barcode found in that photo. Hold steady so the code is sharp and fills most of the frame, then try again.');
-      }
-    });
-
-    window.addEventListener('pagehide', () => { stopCamera(); });
-
-    // ----- Startup -----
-    if (!isConfigured()) {
-      $('configWarn').style.display = 'block';
-    }
-    if (/FBAN|FBAV|Instagram|Messenger|Line\/|Viber|wv\)/i.test(navigator.userAgent)) {
-      $('webviewWarn').style.display = 'block';
-    }
-
-    try {
-      const lt = localStorage.getItem('tt_loc_tag');
-      if (lt && $('locTag').querySelector('option[value="' + lt + '"]')) $('locTag').value = lt;
-    } catch (_) {}
-    try {
-      const sz = localStorage.getItem('tt_label_size');
-      if (sz && $('labelSize').querySelector('option[value="' + sz + '"]')) { $('labelSize').value = sz; setLabelSize(); }
-    } catch (_) {}
-
-    // Initial tab state (Home is shown first)
-    document.querySelectorAll('.tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
-    $('camHost-scan').append($('camBox'), $('camHelp'));
-    renderTransfer();
-
-    let started = false;
-    function startApp() {
-      document.body.classList.remove('locked');
-      loadLocs();
-      if (started) { if (activeTab === 'home') loadHome(); return; }
-      started = true;
-      // Auto-open tool, item or location if navigated with ?id=, ?item= or ?loc=; otherwise show Home
-      if (window.location.search) {
-        loadReportBanner();
-        handleScan(window.location.search);
-      } else {
-        loadHome();
+        if (params.get('loc')) await showLocation(params.get('loc'));
+        else if (params.get('item')) await showItem(params.get('item'));
+        else if (params.has('search')) await initSearch();
+        else if (params.get('id')) await showTool(params.get('id'));
+        else box.textContent = 'Mag-scan ng QR code ng tool, lokasyon o item.';
+        refreshSnap();
+      } catch (err) {
+        box.textContent = tl(err.message || err);
+        renderFoot();
       }
     }
 
-    // Without a saved PIN the app stays locked until the admin types it.
-    if (!isConfigured() || PIN) startApp(); else showLock('');
-  
-    (function showLabelTarget() {
-      const el = document.getElementById('labelTarget');
-      if (!el) return;
-      el.append('Ang mga label ay tututuro sa: ', Object.assign(document.createElement('b'), { textContent: SITE_BASE_URL }));
-      if (!PUBLIC_URL) {
-        el.classList.add('bad');
-        el.append(document.createElement('br'), 'Kinukuha lang ito sa address na binuksan mo ngayon. Lagyan ng PUBLIC_URL ang config.js para hindi magbago.');
-      } else if (!LABEL_URL_OK) {
-        el.classList.add('bad');
-        el.append(document.createElement('br'), 'Iba ito sa address na gamit mo ngayon (' + HERE_URL + '). Siguraduhing tama bago mag-print.');
-      }
-    })();
-</script>
+    init();
+  </script>
 </body>
 </html>
