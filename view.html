@@ -75,14 +75,24 @@
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .chips button.chip { width: auto; min-width: 0; min-height: 52px; margin: 0; padding: 10px 18px; font-size: 18px; font-weight: 700; }
     .chips button.chip.sel { background: var(--ink); color: #fff; }
+    .item .cart { display: flex; align-items: center; gap: 6px; flex: none; }
+    .item .cart button { width: 46px; min-width: 46px; min-height: 46px; padding: 0; margin: 0; border-radius: 999px; font-size: 24px; font-weight: 600; line-height: 1; }
+    .item .cart button.add { width: auto; min-width: 96px; padding: 0 18px; font-size: 16px; font-weight: 700; background: var(--ink); color: var(--paper); }
+    .item .cart button:disabled { opacity: .35; }
+    .item .cart .n { min-width: 62px; text-align: center; font-weight: 800; font-size: 18px; line-height: 1.1; }
+    .item .cart .n small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .item.picked { background: color-mix(in srgb, var(--yellow-soft) 55%, transparent); border-radius: 18px; padding-left: 10px; padding-right: 10px; margin: 0 -10px; }
+    .item .nm button.linkbtn { background: none; border: 0; box-shadow: none; color: var(--muted); text-decoration: underline; font-size: 14px; font-weight: 600; min-height: 36px; padding: 4px 0; margin: 4px 0 0; width: auto; }
+    .item .nm button.linkbtn.arm { color: var(--bad); text-decoration: none; }
     #basketBar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 536px; margin: 0 auto; z-index: 30; display: none; }
     #basketBar button { margin: 0; box-shadow: 0 10px 26px rgba(23,22,15,.28); }
     body.hasBasket { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
-    .brow { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
-    .brow .nm { flex: 1; min-width: 0; font-weight: 700; word-break: break-word; }
-    .brow .stepper { margin: 0; }
-    .brow input { width: 74px; }
-    .brow .x { width: 48px; min-width: 48px; min-height: 48px; margin: 0; padding: 0; background: transparent; color: var(--bad); border: 1.5px solid var(--line); }
+    .brow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; padding: 14px 0; border-top: 1px solid var(--line); }
+    .brow .nm { flex: 1 1 100%; min-width: 0; font-weight: 700; word-break: break-word; }
+    .brow .stepper { margin: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 8px; }
+    .brow .stepper button { width: 52px; min-width: 52px; min-height: 52px; margin: 0; padding: 0; border-radius: 999px; font-size: 24px; }
+    .brow .stepper input { width: 84px; min-width: 0; margin: 0; text-align: center; font-weight: 800; font-size: 20px; min-height: 52px; }
+    .brow .x { width: 48px; min-width: 48px; min-height: 48px; margin: 0 0 0 auto; padding: 0; background: transparent; color: var(--bad); border: 1.5px solid var(--line); }
     .chips button.chip.more { background: transparent; border: 1.5px dashed var(--line); font-weight: 600; }
     a.btn { display: block; text-align: center; text-decoration: none; background: var(--soft); color: var(--ink); padding: 16px; border-radius: 999px; font-weight: 700; margin: 8px 0; }
 
@@ -631,60 +641,15 @@
     }
 
     // ----- Consumable: Kumuha -----
-    function takePanel(it, back, names) {
-      names = names || [];
-      box.innerHTML = '';
-      box.append(h('h2', { textContent: it.name }), h('div', { className: 'muted', textContent: 'Natitira: ' + fmt(it.qty, it.unit) }));
-      const dec = isDec(it.unit), unit = it.unit || 'pcs';
-      const stepBy = dec ? 0.5 : 1, lowest = dec ? 0.01 : 1;
-      let n = dec ? 1 : 1;
-      const qty = h('input', { type: 'number', min: String(lowest), max: String(it.qty), step: dec ? 'any' : '1', value: '1', inputMode: dec ? 'decimal' : 'numeric' });
-      qty.addEventListener('input', () => { n = parseFloat(qty.value) || 0; });
-      const bump = d => { n = round2(Math.min(it.qty, Math.max(lowest, (parseFloat(qty.value) || 0) + d * stepBy))); qty.value = String(n); qty.dispatchEvent(new Event('input')); };
-      box.append(h('h3', { textContent: dec ? 'Gaano karami ang kukunin? (' + unit + ')' : 'Ilan ang kukunin?' }),
-        h('div', { className: 'stepper' }, button('-', '', () => bump(-1)), qty, button('+', '', () => bump(1))));
-      const who = namePicker(names, 'Pangalan mo (hindi kailangan)');
-      box.append(who.el);
-      let armedTimer = null;
-      const takeBtn = button('Kunin', 'main', function () {
-        const q = parseFloat(qty.value);
-        const bad = !(q >= lowest) || q > it.qty || (!dec && Math.floor(q) !== q) || Math.abs(q * 100 - Math.round(q * 100)) > 1e-7;
-        if (bad) { errorLine('Ang dami ay ' + (dec ? 'higit sa 0 hanggang ' : '1 hanggang ') + fmt(it.qty, unit) + (dec ? ' (hanggang 2 decimal).' : ', buong numero.')); return; }
-        // A big grab (10 or more, and over half of what is left) needs a second tap, so a slip of the finger does no harm.
-        if ((dec ? q >= it.qty : q >= 10) && q * 2 > it.qty && !this.dataset.armed) {
-          this.dataset.armed = '1';
-          this.textContent = 'Sigurado? Kukunin ang ' + fmt(q, unit) + ' sa ' + fmt(it.qty, unit) + '. Pindutin ulit.';
-          clearTimeout(armedTimer);
-          armedTimer = setTimeout(() => { this.dataset.armed = ''; this.textContent = 'Kunin'; }, 6000);
-          return;
-        }
-        const name = who.value();
-        run(this, 'takeConsumable', [it.id, q, name], r => {
-          if (name) store.set('tt_name', name);
-          bumpFreq([{ id: it.id, name: it.name }]);
-          doneScreen('Kinuha mo ang ' + fmt(q, unit) + ' ng ' + it.name, 'Natitira: ' + fmt(r.qty, unit) + (r.low ? ' (paubos na)' : ''),
-            () => callServer('undoTake', it.id, q), m => back(m));
-        });
-      });
-      qty.addEventListener('input', () => { takeBtn.dataset.armed = ''; takeBtn.textContent = 'Kunin'; });
-      box.append(takeBtn);
-      box.append(button('Bumalik', 'small', () => back()));
-    }
-
     // ----- Basket: take several consumables in one go -----
-    let basket = lsGet('sgf_basket', []);
+    // The basket is forgotten after 3 hours, so something picked yesterday is never taken by accident.
+    let basket = (() => {
+      if (Date.now() - lsGet('sgf_basket_t', 0) > 3 * 3600 * 1000) { lsSet('sgf_basket', []); return []; }
+      return lsGet('sgf_basket', []);
+    })();
     let basketBack = () => { location.href = location.pathname + location.search; };
-    const saveBasket = () => { lsSet('sgf_basket', basket); renderBasketBar(); };
+    const saveBasket = () => { lsSet('sgf_basket', basket); lsSet('sgf_basket_t', Date.now()); renderBasketBar(); };
     const stepOf = u => (isDec(u) ? 0.5 : 1);
-
-    function basketAdd(it) {
-      const line = basket.find(b => b.id === it.id);
-      const first = isDec(it.unit) ? Math.min(1, it.qty) : 1;
-      if (line) line.qty = round2(Math.min(it.qty, line.qty + stepOf(it.unit)));
-      else basket.push({ id: it.id, name: it.name, unit: it.unit || 'pcs', qty: first, max: it.qty });
-      saveBasket();
-      return basket.find(b => b.id === it.id).qty;
-    }
 
     function renderBasketBar() {
       let bar = document.getElementById('basketBar');
@@ -694,17 +659,41 @@
       const show = basket.length > 0 && !open;
       bar.style.display = show ? 'block' : 'none';
       document.body.classList.toggle('hasBasket', show);
-      if (show) bar.append(button('Napili: ' + basket.length + ' gamit  \u2192  Tingnan', 'main', () => showBasket(basketBack)));
+      if (show) bar.append(button('Kukunin: ' + basket.length + ' gamit  \u2192  Tingnan', 'main', () => showBasket(basketBack)));
     }
 
-    // A "+ Basket" button for a consumable row.
-    function basketBtn(it) {
-      if (it.type !== 'Consumable' || !(it.qty > 0)) return '';
-      const b = button('Add item (magdagdag ng gamit)', 'small', function () {
-        const q = basketAdd(it);
-        this.textContent = 'Naidagdag: ' + fmt(q, it.unit) + ' (pindutin para dagdagan)';
-      });
-      return b;
+    function basketSet(it, qty) {
+      const i = basket.findIndex(b => b.id === it.id);
+      const lowest = isDec(it.unit) ? 0.01 : 1;
+      if (!(qty >= lowest)) { if (i >= 0) basket.splice(i, 1); }
+      else if (i >= 0) basket[i].qty = round2(Math.min(it.qty, qty));
+      else basket.push({ id: it.id, name: it.name, unit: it.unit || 'pcs', qty: round2(Math.min(it.qty, qty)), max: it.qty });
+      saveBasket();
+    }
+
+    // Shopping-style control for a consumable: "+ Kunin", then [-] 2 [+]. Staff can only take, never add stock.
+    function cartCtl(it, onChange) {
+      const wrap = h('div', { className: 'cart' });
+      const draw = () => {
+        wrap.innerHTML = '';
+        const line = basket.find(b => b.id === it.id);
+        const row = wrap.closest ? wrap.closest('.item') : null;
+        if (row) row.classList.toggle('picked', !!line);
+        if (!(it.qty > 0)) { wrap.append(h('span', { className: 'muted', textContent: 'Ubos na' })); return; }
+        if (!line) {
+          wrap.append(h('button', { className: 'add', type: 'button', textContent: '+ Kunin', onclick: () => { basketSet(it, isDec(it.unit) ? Math.min(1, it.qty) : 1); draw(); } }));
+          return;
+        }
+        const st = stepOf(it.unit);
+        wrap.append(
+          h('button', { className: 'mi', type: 'button', 'aria-label': 'Bawasan ' + it.name, textContent: '\u2212', onclick: () => { basketSet(it, round2(line.qty - st)); draw(); } }),
+          h('div', { className: 'n' }, String(line.qty), h('small', { textContent: it.unit || 'pcs' })),
+          h('button', { className: 'pl', type: 'button', 'aria-label': 'Dagdagan ang kukunin na ' + it.name, textContent: '+', disabled: line.qty >= it.qty, onclick: () => { basketSet(it, round2(line.qty + st)); draw(); } }));
+      };
+      draw();
+      // the row highlight needs the element to be attached first
+      setTimeout(draw, 0);
+      return wrap;
     }
 
     // What this phone's owner takes most often (kept on the phone, never sent anywhere).
@@ -723,9 +712,9 @@
       const panel = h('div', { id: 'basketPanel' });
       box.append(panel);
       renderBasketBar();
-      panel.append(h('h2', { textContent: 'Mga napili mo' }), h('div', { className: 'muted', textContent: 'Kunin lahat nang sabay.' }));
+      panel.append(h('h2', { textContent: 'Mga kukunin mo' }), h('div', { className: 'muted', textContent: 'Tingnan ang dami, tapos kunin lahat nang sabay.' }));
       if (!basket.length) {
-        panel.append(h('p', { className: 'muted', textContent: 'Wala ka pang napili.' }), button('Bumalik', 'small', () => { panel.remove(); renderBasketBar(); back(); }));
+        panel.append(h('p', { className: 'muted', textContent: 'Wala ka pang pinipili.' }), button('Bumalik', 'small', () => { panel.remove(); renderBasketBar(); back(); }));
         return;
       }
       const inputs = [];
@@ -751,6 +740,13 @@
           lines.push({ id: x.b.id, qty: q });
         }
         const name = who.value();
+        // A very large take (10+ and more than half the stock) needs a second tap, to catch typing mistakes.
+        const big = inputs.filter(x => { const q = parseFloat(x.qty.value); return (isDec(x.b.unit) ? q >= x.b.max : q >= 10) && q * 2 > x.b.max; });
+        if (big.length && !this.dataset.armed) {
+          this.dataset.armed = '1';
+          this.textContent = 'Sigurado? Malaki ang kukunin (' + big.map(x => x.b.name).join(', ') + '). Pindutin ulit.';
+          return;
+        }
         this.disabled = true; this.textContent = 'Sandali lang...';
         try {
           const r = await callServer('takeMany', lines, name);
@@ -767,7 +763,7 @@
         } catch (e) { this.disabled = false; this.textContent = 'Kunin lahat (' + basket.length + ')'; errorLine(tl(e.message || e)); }
       });
       panel.append(go,
-        button('Dagdag pa ng gamit', 'small', () => { panel.remove(); renderBasketBar(); back(); }),
+        button('Pumili pa ng iba', 'small', () => { panel.remove(); renderBasketBar(); back(); }),
         button('Alisin lahat', 'small', () => { basket = []; lsSet('sgf_basket', basket); panel.remove(); renderBasketBar(); back(); }));
     }
 
@@ -780,10 +776,15 @@
     // "Paubos na": staff tell the admin a consumable is nearly gone, even if the system still shows stock.
     function lowButton(it, back) {
       if (it.type !== 'Consumable' || it.flagged || (it.min > 0 && it.qty <= it.min)) return '';
-      return button('Paubos na (ipaalam sa admin)', 'small', function () {
+      return h('button', { className: 'linkbtn', type: 'button', textContent: 'Paubos na ba?', onclick: function () {
+        if (!this.dataset.armed) {
+          this.dataset.armed = '1'; this.classList.add('arm'); this.textContent = 'Ipaalam sa admin? Pindutin ulit';
+          setTimeout(() => { if (this.isConnected) { delete this.dataset.armed; this.classList.remove('arm'); this.textContent = 'Paubos na ba?'; } }, 4000);
+          return;
+        }
         const who = store.get('tt_name') || '';
         run(this, 'reportLow', [it.id, who], r => back(r.already ? 'Naipaalam na ito sa admin.' : 'Naipaalam na sa admin. Salamat!'));
-      });
+      } });
     }
 
     // ----- Location (rack / bodega) -----
@@ -813,10 +814,8 @@
       if (!r.items.length) box.append(h('p', { className: 'muted', textContent: 'Walang nakalagay dito.' }));
       r.items.forEach(it => {
         const row = h('div', { className: 'item' },
-          h('div', { className: 'nm' }, it.name, h('div', { className: 'muted', textContent: 'Dami: ' + fmt(it.qty, it.unit) + (it.category ? ' \u00B7 ' + it.category : '') }), itemBadge(it), basketBtn(it), lowButton(it, m => showLocation(raw, m))));
-        if (it.type === 'Consumable') {
-          row.append(button('Kumuha', 'main', () => takePanel(it, m => showLocation(raw, m), names)));
-        }
+          h('div', { className: 'nm' }, it.name, h('div', { className: 'muted', textContent: 'Dami: ' + fmt(it.qty, it.unit) + (it.category ? ' \u00B7 ' + it.category : '') }), itemBadge(it), lowButton(it, m => showLocation(raw, m))));
+        if (it.type === 'Consumable') row.append(cartCtl(it));
         rows.push({ el: row, q: it.name.toLowerCase() });
         box.append(row);
       });
@@ -845,7 +844,8 @@
       box.append(h('h2', { textContent: it.name }), h('div', { className: 'muted', textContent: it.id }),
         h('p', { textContent: 'Dami: ' + fmt(it.qty, it.unit) + (it.category ? ' \u00B7 ' + it.category : '') }), itemBadge(it),
         h('p', {}, 'Nasa: ', locLink(it.location, it.locationId)));
-      if (it.type === 'Consumable') box.append(button('Kumuha', 'main', () => takePanel(it, m => showItem(id, m), names)), basketBtn(it), lowButton(it, m => showItem(id, m)));
+      if (it.type === 'Consumable') box.append(h('div', { className: 'item' },
+        h('div', { className: 'nm' }, h('div', { className: 'muted', textContent: 'Kunin ito:' }), lowButton(it, m => showItem(id, m))), cartCtl(it)));
       note(msg);
     }
 
@@ -873,8 +873,8 @@
       if (mine.length) {
         freqBox.append(h('h3', { textContent: 'Madalas mong kunin' }));
         mine.forEach(i => freqBox.append(h('div', { className: 'item' },
-          h('div', { className: 'nm' }, h('strong', { textContent: i.name }), h('div', { className: 'muted' }, locLink(i.location, i.locationId), ' - Dami: ' + fmt(i.qty, i.unit)), basketBtn(i)),
-          button('Kumuha', 'main', async () => takePanel(i, () => initSearch(), await staffNames())))));
+          h('div', { className: 'nm' }, h('strong', { textContent: i.name }), h('div', { className: 'muted' }, locLink(i.location, i.locationId), ' - Dami: ' + fmt(i.qty, i.unit))),
+          cartCtl(i))));
       }
       const render = () => {
         out.innerHTML = '';
