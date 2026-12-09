@@ -75,6 +75,14 @@
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .chips button.chip { width: auto; min-width: 0; min-height: 52px; margin: 0; padding: 10px 18px; font-size: 18px; font-weight: 700; }
     .chips button.chip.sel { background: var(--ink); color: #fff; }
+    #basketBar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 536px; margin: 0 auto; z-index: 30; display: none; }
+    #basketBar button { margin: 0; box-shadow: 0 10px 26px rgba(23,22,15,.28); }
+    body.hasBasket { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+    .brow { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .brow .nm { flex: 1; min-width: 0; font-weight: 700; word-break: break-word; }
+    .brow .stepper { margin: 0; }
+    .brow input { width: 74px; }
+    .brow .x { width: 48px; min-width: 48px; min-height: 48px; margin: 0; padding: 0; background: transparent; color: var(--bad); border: 1.5px solid var(--line); }
     .chips button.chip.more { background: transparent; border: 1.5px dashed var(--line); font-weight: 600; }
     a.btn { display: block; text-align: center; text-decoration: none; background: var(--soft); color: var(--ink); padding: 16px; border-radius: 999px; font-weight: 700; margin: 8px 0; }
 
@@ -153,8 +161,8 @@
     // The phone keeps a copy of the stock list. With no signal the page still opens and shows it, and
     // hiram / isauli / kuha / report are saved on the phone and sent by themselves when the signal is back.
     const READ_FNS = new Set(['getTool', 'getItem', 'getLocation', 'getStock', 'listLocations', 'getStaff']);
-    const QUEUE_FNS = new Set(['borrowTool', 'returnTool', 'takeConsumable', 'reportProblem', 'reportLow']);
-    const WRITE_FNS = new Set(['borrowTool', 'returnTool', 'takeConsumable', 'undoTake', 'undoBorrow', 'undoReturn', 'reportProblem', 'reportLow']);
+    const QUEUE_FNS = new Set(['borrowTool', 'returnTool', 'takeConsumable', 'reportProblem', 'reportLow', 'takeMany']);
+    const WRITE_FNS = new Set(['borrowTool', 'returnTool', 'takeConsumable', 'undoTake', 'undoBorrow', 'undoReturn', 'reportProblem', 'reportLow', 'takeMany', 'undoTakeMany']);
     const KEEP_MS = 6 * 3600 * 1000;      // the server remembers a request id this long, so older ones are not sent blindly
     const pendingRid = {};
 
@@ -229,21 +237,21 @@
         const t = st.tools.find(x => String(x.id).toUpperCase() === up);
         if (!t) return { found: false };
         return { found: true, id: t.id, name: t.name, status: t.status || 'Available', borrower: t.borrower || '', location: t.location || '',
-                 locationId: t.locationId || '', since: t.since || '', ageMin: null, broken: !!t.broken, note: '' };
+                 locationId: t.locationId || '', since: t.since || '', ageMin: null, broken: !!t.broken, note: '', category: t.category || '' };
       }
       if (fn === 'getItem') {
         const i = st.items.find(x => String(x.id).toUpperCase() === up);
         if (!i) return { found: false };
-        return { found: true, id: i.id, name: i.name, qty: i.qty, type: i.type, min: i.min, unit: i.unit || 'pcs', flagged: !!i.flagged, flagBy: i.flagBy || '', location: i.location || '', locationId: i.locationId || '' };
+        return { found: true, id: i.id, name: i.name, qty: i.qty, type: i.type, min: i.min, unit: i.unit || 'pcs', flagged: !!i.flagged, flagBy: i.flagBy || '', category: i.category || '', location: i.location || '', locationId: i.locationId || '' };
       }
       if (fn === 'getLocation') {
         const l = (snap.locations || []).find(x => String(x.id).toUpperCase() === up || keyOf(x.name) === lo);
         if (!l) return { found: false };
         return {
           found: true, id: l.id, name: l.name,
-          items: st.items.filter(i => keyOf(i.location) === keyOf(l.name)).map(i => ({ id: i.id, name: i.name, qty: i.qty, type: i.type, min: i.min, unit: i.unit || 'pcs', flagged: !!i.flagged }))
+          items: st.items.filter(i => keyOf(i.location) === keyOf(l.name)).map(i => ({ id: i.id, name: i.name, qty: i.qty, type: i.type, min: i.min, unit: i.unit || 'pcs', flagged: !!i.flagged, category: i.category || '' }))
             .sort((x, y) => x.name.toLowerCase() < y.name.toLowerCase() ? -1 : 1),
-          tools: st.tools.filter(t => keyOf(t.location) === keyOf(l.name)).map(t => ({ id: t.id, name: t.name, status: t.status || 'Available', borrower: t.borrower || '', broken: !!t.broken }))
+          tools: st.tools.filter(t => keyOf(t.location) === keyOf(l.name)).map(t => ({ id: t.id, name: t.name, status: t.status || 'Available', borrower: t.borrower || '', broken: !!t.broken, category: t.category || '' }))
         };
       }
       return undefined;
@@ -272,6 +280,11 @@
       } else if (fn === 'takeConsumable') {
         const i = st.items.find(x => String(x.id).toUpperCase() === id);
         if (i) i.qty = Math.max(0, round2(i.qty - (parseFloat(args[1]) || 0)));
+      } else if (fn === 'takeMany') {
+        (Array.isArray(args[0]) ? args[0] : []).forEach(ln => {
+          const i = st.items.find(x => String(x.id).toUpperCase() === String(ln.id || '').toUpperCase());
+          if (i) i.qty = Math.max(0, round2(i.qty - (parseFloat(ln.qty) || 0)));
+        });
       } else if (fn === 'reportLow') {
         const i = st.items.find(x => String(x.id).toUpperCase() === id);
         if (i) { i.flagged = true; i.flagBy = shownName(args[1]); }
@@ -648,6 +661,7 @@
         const name = who.value();
         run(this, 'takeConsumable', [it.id, q, name], r => {
           if (name) store.set('tt_name', name);
+          bumpFreq([{ id: it.id, name: it.name }]);
           doneScreen('Kinuha mo ang ' + fmt(q, unit) + ' ng ' + it.name, 'Natitira: ' + fmt(r.qty, unit) + (r.low ? ' (paubos na)' : ''),
             () => callServer('undoTake', it.id, q), m => back(m));
         });
@@ -655,6 +669,106 @@
       qty.addEventListener('input', () => { takeBtn.dataset.armed = ''; takeBtn.textContent = 'Kunin'; });
       box.append(takeBtn);
       box.append(button('Bumalik', 'small', () => back()));
+    }
+
+    // ----- Basket: take several consumables in one go -----
+    let basket = lsGet('sgf_basket', []);
+    let basketBack = () => { location.href = location.pathname + location.search; };
+    const saveBasket = () => { lsSet('sgf_basket', basket); renderBasketBar(); };
+    const stepOf = u => (isDec(u) ? 0.5 : 1);
+
+    function basketAdd(it) {
+      const line = basket.find(b => b.id === it.id);
+      const first = isDec(it.unit) ? Math.min(1, it.qty) : 1;
+      if (line) line.qty = round2(Math.min(it.qty, line.qty + stepOf(it.unit)));
+      else basket.push({ id: it.id, name: it.name, unit: it.unit || 'pcs', qty: first, max: it.qty });
+      saveBasket();
+      return basket.find(b => b.id === it.id).qty;
+    }
+
+    function renderBasketBar() {
+      let bar = document.getElementById('basketBar');
+      if (!bar) { bar = h('div', { id: 'basketBar' }); document.body.append(bar); }
+      bar.innerHTML = '';
+      const open = !!document.querySelector('#basketPanel');
+      const show = basket.length > 0 && !open;
+      bar.style.display = show ? 'block' : 'none';
+      document.body.classList.toggle('hasBasket', show);
+      if (show) bar.append(button('Napili: ' + basket.length + ' gamit  \u2192  Tingnan', 'main', () => showBasket(basketBack)));
+    }
+
+    // A "+ Basket" button for a consumable row.
+    function basketBtn(it) {
+      if (it.type !== 'Consumable' || !(it.qty > 0)) return '';
+      const b = button('Add item (magdagdag ng gamit)', 'small', function () {
+        const q = basketAdd(it);
+        this.textContent = 'Naidagdag: ' + fmt(q, it.unit) + ' (pindutin para dagdagan)';
+      });
+      return b;
+    }
+
+    // What this phone's owner takes most often (kept on the phone, never sent anywhere).
+    function bumpFreq(list) {
+      const f = lsGet('sgf_freq', {});
+      list.forEach(x => { const e = f[x.id] || { name: x.name, n: 0 }; e.name = x.name; e.n += 1; e.last = Date.now(); f[x.id] = e; });
+      const ids = Object.keys(f);
+      if (ids.length > 40) ids.sort((a, b) => f[a].last - f[b].last).slice(0, ids.length - 40).forEach(k => delete f[k]);
+      lsSet('sgf_freq', f);
+    }
+    const topFreq = n => { const f = lsGet('sgf_freq', {}); return Object.keys(f).sort((a, b) => f[b].n - f[a].n || f[b].last - f[a].last).slice(0, n).map(id => Object.assign({ id: id }, f[id])); };
+
+    async function showBasket(back) {
+      const names = await staffNames();
+      box.innerHTML = '';
+      const panel = h('div', { id: 'basketPanel' });
+      box.append(panel);
+      renderBasketBar();
+      panel.append(h('h2', { textContent: 'Mga napili mo' }), h('div', { className: 'muted', textContent: 'Kunin lahat nang sabay.' }));
+      if (!basket.length) {
+        panel.append(h('p', { className: 'muted', textContent: 'Wala ka pang napili.' }), button('Bumalik', 'small', () => { panel.remove(); renderBasketBar(); back(); }));
+        return;
+      }
+      const inputs = [];
+      basket.forEach((b, idx) => {
+        const dec = isDec(b.unit), lowest = dec ? 0.01 : 1;
+        const qty = h('input', { type: 'number', min: String(lowest), max: String(b.max), step: dec ? 'any' : '1', value: String(b.qty), inputMode: dec ? 'decimal' : 'numeric' });
+        const set = v => { b.qty = round2(Math.min(b.max, Math.max(lowest, v))); qty.value = String(b.qty); lsSet('sgf_basket', basket); };
+        qty.addEventListener('change', () => set(parseFloat(qty.value) || lowest));
+        inputs.push({ b: b, qty: qty });
+        panel.append(h('div', { className: 'brow' },
+          h('div', { className: 'nm' }, b.name, h('div', { className: 'muted', textContent: 'Natitira: ' + fmt(b.max, b.unit) })),
+          h('div', { className: 'stepper' }, button('-', '', () => set((parseFloat(qty.value) || 0) - stepOf(b.unit))), qty, button('+', '', () => set((parseFloat(qty.value) || 0) + stepOf(b.unit)))),
+          h('button', { className: 'x', type: 'button', 'aria-label': 'Alisin ' + b.name, textContent: '\u2715', onclick: () => { basket.splice(idx, 1); lsSet('sgf_basket', basket); showBasket(back); } })));
+      });
+      const who = namePicker(names, 'Pangalan mo (hindi kailangan)');
+      panel.append(who.el);
+      const go = button('Kunin lahat (' + basket.length + ')', 'main', async function () {
+        const lines = [];
+        for (const x of inputs) {
+          const q = parseFloat(x.qty.value), dec = isDec(x.b.unit);
+          const bad = !(q >= (dec ? 0.01 : 1)) || q > x.b.max || (!dec && Math.floor(q) !== q) || Math.abs(q * 100 - Math.round(q * 100)) > 1e-7;
+          if (bad) { errorLine(x.b.name + ': ang dami ay ' + (dec ? 'higit sa 0 hanggang ' : '1 hanggang ') + fmt(x.b.max, x.b.unit) + '.'); return; }
+          lines.push({ id: x.b.id, qty: q });
+        }
+        const name = who.value();
+        this.disabled = true; this.textContent = 'Sandali lang...';
+        try {
+          const r = await callServer('takeMany', lines, name);
+          if (r && r.queued) { basket = []; lsSet('sgf_basket', basket); renderBasketBar(); queuedScreen(); return; }
+          if (!r.ok) { this.disabled = false; this.textContent = 'Kunin lahat (' + basket.length + ')'; errorLine(tl(r.msg)); return; }
+          if (name) store.set('tt_name', name);
+          bumpFreq(r.taken);
+          basket = []; lsSet('sgf_basket', basket);
+          const low = r.taken.filter(t => t.low).map(t => t.name);
+          doneScreen('Kinuha mo ang ' + r.taken.length + ' gamit',
+            r.taken.map(t => fmt(t.taken, t.unit) + ' ng ' + t.name).join(', ') + (low.length ? '. Paubos na: ' + low.join(', ') : ''),
+            () => callServer('undoTakeMany', r.taken.map(t => ({ id: t.id, qty: t.taken }))), m => { renderBasketBar(); back(m); });
+          renderBasketBar();
+        } catch (e) { this.disabled = false; this.textContent = 'Kunin lahat (' + basket.length + ')'; errorLine(tl(e.message || e)); }
+      });
+      panel.append(go,
+        button('Dagdag pa ng gamit', 'small', () => { panel.remove(); renderBasketBar(); back(); }),
+        button('Alisin lahat', 'small', () => { basket = []; lsSet('sgf_basket', basket); panel.remove(); renderBasketBar(); back(); }));
     }
 
     function itemBadge(it) {
@@ -678,6 +792,7 @@
       box.innerHTML = '';
       if (!r.found) { box.textContent = 'Hindi nahanap ang lokasyon.'; return; }
       about = 'Lokasyon: ' + r.name + ' (' + r.id + ')';
+      basketBack = m => showLocation(raw, m);
       box.append(h('h2', { textContent: r.name }), h('div', { className: 'muted', textContent: r.id }));
 
       // Search box for crowded racks/drawers: hides the rows that do not match.
@@ -698,7 +813,7 @@
       if (!r.items.length) box.append(h('p', { className: 'muted', textContent: 'Walang nakalagay dito.' }));
       r.items.forEach(it => {
         const row = h('div', { className: 'item' },
-          h('div', { className: 'nm' }, it.name, h('div', { className: 'muted', textContent: 'Dami: ' + fmt(it.qty, it.unit) }), itemBadge(it), lowButton(it, m => showLocation(raw, m))));
+          h('div', { className: 'nm' }, it.name, h('div', { className: 'muted', textContent: 'Dami: ' + fmt(it.qty, it.unit) + (it.category ? ' \u00B7 ' + it.category : '') }), itemBadge(it), basketBtn(it), lowButton(it, m => showLocation(raw, m))));
         if (it.type === 'Consumable') {
           row.append(button('Kumuha', 'main', () => takePanel(it, m => showLocation(raw, m), names)));
         }
@@ -726,10 +841,11 @@
       box.innerHTML = '';
       if (!it.found) { box.textContent = 'Hindi nahanap ang item na ito.'; return; }
       about = 'Item: ' + it.name + ' (' + it.id + ')';
+      basketBack = m => showItem(id, m);
       box.append(h('h2', { textContent: it.name }), h('div', { className: 'muted', textContent: it.id }),
-        h('p', { textContent: 'Dami: ' + fmt(it.qty, it.unit) }), itemBadge(it),
+        h('p', { textContent: 'Dami: ' + fmt(it.qty, it.unit) + (it.category ? ' \u00B7 ' + it.category : '') }), itemBadge(it),
         h('p', {}, 'Nasa: ', locLink(it.location, it.locationId)));
-      if (it.type === 'Consumable') box.append(button('Kumuha', 'main', () => takePanel(it, m => showItem(id, m), names)), lowButton(it, m => showItem(id, m)));
+      if (it.type === 'Consumable') box.append(button('Kumuha', 'main', () => takePanel(it, m => showItem(id, m), names)), basketBtn(it), lowButton(it, m => showItem(id, m)));
       note(msg);
     }
 
@@ -739,24 +855,45 @@
       const d = await callServer('getStock');
       box.innerHTML = '';
       box.append(h('h2', { textContent: 'Hanapin ang gamit' }));
+      basketBack = () => initSearch();
       const q = h('input', { placeholder: 'I-type ang pangalan...', autocomplete: 'off' });
+      const cats = Array.from(new Set(d.items.concat(d.tools).map(x => x.category).filter(Boolean))).sort();
+      let cat = '';
+      const catBox = h('div', { className: 'chips' });
+      const drawCats = () => {
+        catBox.innerHTML = '';
+        if (!cats.length) return;
+        [''].concat(cats).forEach(c => catBox.append(h('button', { type: 'button', className: 'chip' + (cat === c ? ' sel' : ''), textContent: c || 'Lahat', onclick: () => { cat = c; drawCats(); render(); } })));
+      };
+      const freqBox = h('div');
       const out = h('div');
-      box.append(q, out);
+      box.append(q, catBox, freqBox, out);
+      // The things this phone's owner takes most often, one tap away.
+      const mine = topFreq(5).map(f => d.items.find(i => i.id === f.id)).filter(i => i && i.type === 'Consumable' && i.qty > 0);
+      if (mine.length) {
+        freqBox.append(h('h3', { textContent: 'Madalas mong kunin' }));
+        mine.forEach(i => freqBox.append(h('div', { className: 'item' },
+          h('div', { className: 'nm' }, h('strong', { textContent: i.name }), h('div', { className: 'muted' }, locLink(i.location, i.locationId), ' - Dami: ' + fmt(i.qty, i.unit)), basketBtn(i)),
+          button('Kumuha', 'main', async () => takePanel(i, () => initSearch(), await staffNames())))));
+      }
       const render = () => {
         out.innerHTML = '';
         const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
-        if (!words.length) {
+        freqBox.style.display = words.length || cat ? 'none' : '';
+        if (!words.length && !cat) {
           out.append(h('p', { className: 'muted', textContent: d.items.length + ' items at ' + d.tools.length + ' tools. Mag-type para hanapin kung nasaan.' }));
           return;
         }
         const hit = s => words.every(w => s.includes(w));
+        const inCat = x => !cat || x.category === cat;
         const rows = [];
-        d.items.forEach(x => { if (hit((x.name + ' ' + x.location + ' ' + x.id).toLowerCase())) rows.push({ t: 'item', x: x }); });
-        d.tools.forEach(x => { if (hit((x.name + ' ' + x.location + ' ' + x.id).toLowerCase())) rows.push({ t: 'tool', x: x }); });
+        d.items.forEach(x => { if (inCat(x) && hit((x.name + ' ' + x.location + ' ' + x.id + ' ' + (x.category || '')).toLowerCase())) rows.push({ t: 'item', x: x }); });
+        d.tools.forEach(x => { if (inCat(x) && hit((x.name + ' ' + x.location + ' ' + x.id + ' ' + (x.category || '')).toLowerCase())) rows.push({ t: 'tool', x: x }); });
         if (!rows.length) { out.append(h('p', { className: 'muted', textContent: 'Walang nahanap.' })); return; }
         rows.slice(0, 50).forEach(r => {
           const x = r.x;
-          const tail = r.t === 'item' ? ' - Dami: ' + fmt(x.qty, x.unit) : ' - ' + (x.broken ? 'may sira' : x.status === 'Borrowed' ? 'hawak ni ' + x.borrower : 'available');
+          const cat2 = x.category ? ' \u00B7 ' + x.category : '';
+          const tail = cat2 + (r.t === 'item' ? ' - Dami: ' + fmt(x.qty, x.unit) : ' - ' + (x.broken ? 'may sira' : x.status === 'Borrowed' ? 'hawak ni ' + x.borrower : 'available'));
           out.append(h('div', { className: 'item' },
             h('div', { className: 'nm' }, h('strong', { textContent: x.name }),
               h('div', { className: 'muted' }, locLink(x.location, x.locationId), tail))));
@@ -764,6 +901,7 @@
         if (rows.length > 50) out.append(h('p', { className: 'muted', textContent: 'Unang 50 lang ang pinapakita. Dagdagan ang tinype.' }));
       };
       q.addEventListener('input', render);
+      drawCats();
       render();
     }
 
