@@ -1,313 +1,981 @@
 <!DOCTYPE html>
-<html lang="tl">
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pallet Reject Counter</title>
-<link rel="icon" href="logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f6f6f8;--card:#fff;--ink:#14161c;--mute:#7a8190;--line:#ebecf0;--field:#f3f4f7;--brand:#14161c;--brand-ink:#fff;--accent:#4f46e5;--accent-bg:#e9e8fc;--ok:#1e8e4e;--bad:#d64545;--chip:#eef0f4;--c0:#4f46e5;--c1:#0ea5e9;--c2:#f59e0b}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b22;--ink:#eef0f4;--mute:#9aa2b1;--line:#262a34;--field:#222630;--brand:#eef0f4;--brand-ink:#0f1115;--accent:#8b85ff;--accent-bg:#2a2850;--ok:#4cc27f;--bad:#ff7b6b;--chip:#232733;color-scheme:dark}}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-main{max-width:560px;margin:0 auto;padding:14px 14px 100px}
-.top{display:flex;align-items:center;gap:10px;margin:2px 0 14px}
-.logo{width:46px;height:46px;border-radius:50%;flex:none;display:block;box-shadow:0 1px 4px rgba(20,22,28,.18)}
-.top small{display:block;font-size:12px;color:var(--mute)}.top b{font-size:19px}
-.top .who{flex:1;min-width:0}.top .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lnk{background:none;border:0;color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:6px 0 6px 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
-.sh{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:800;font-size:17px}
-.sh .n{width:30px;height:30px;border-radius:10px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:14px}
-.sh .r{margin-left:auto;font-size:12px;font-weight:600;color:var(--mute);text-align:right}
-label.f{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:5px}
-input,textarea{width:100%;padding:13px 14px;border:0;border-radius:14px;background:var(--field);color:var(--ink);font:inherit}
-input:focus,textarea:focus{outline:2px solid var(--accent)}
-.seg{display:flex;gap:4px;background:var(--field);border-radius:16px;padding:4px}
-.seg button{flex:1;padding:14px 6px;border:0;background:none;color:var(--mute);border-radius:12px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
-.seg button.on{background:var(--brand);color:var(--brand-ink)}
-.mb{margin-bottom:12px}
-.stick{position:sticky;top:0;z-index:6;background:var(--card);margin:0 -16px 10px;padding:8px 16px 10px;border-bottom:1px solid var(--line);border-radius:0 0 4px 4px}
-.ctr{background:var(--field);border-radius:18px;padding:12px;margin-bottom:10px}
-.ctr .hd2{display:flex;align-items:flex-start;gap:8px}
-.ctr .nm{flex:1;min-width:0;font-weight:800;font-size:17px;line-height:1.25;padding-top:6px}
-.ctr .see{flex:none;white-space:nowrap;background:var(--card);border:0;border-radius:11px;padding:8px 11px;font:inherit;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer}
-.ctr .bd{font-size:13px;color:var(--accent);font-weight:700;margin-top:2px}.ctr .bd:empty{display:none}
-.ctr .rw{display:grid;grid-template-columns:1fr 84px 1fr;gap:8px;margin-top:10px}
-.ctr button.b{width:100%;height:58px;border:0;border-radius:15px;background:var(--card);color:var(--ink);font-size:30px;font-weight:700;line-height:1;cursor:pointer}
-.ctr button.plus{background:var(--brand);color:var(--brand-ink)}
-.ctr .ci{width:100%;height:58px;background:var(--card);text-align:center;font-size:26px;font-weight:800;padding:0 2px;border-radius:15px}
-.ctr .gp{margin-top:10px}.ctr .gp img{width:100%;border-radius:12px;display:block}.ctr .gp p{margin:6px 2px 2px;font-size:13px;color:var(--mute)}
-details.more{margin-bottom:14px}
-details.more summary{cursor:pointer;color:var(--mute);font-weight:700;font-size:14px;padding:6px 4px;list-style:none}
-details.more summary::-webkit-details-marker{display:none}
-details.more .card{margin:8px 0 0}
-.tots{display:grid;gap:8px;margin-bottom:12px}
-.tots div{background:var(--field);border-radius:14px;padding:10px 4px;text-align:center}
-.tots b{display:block;font-size:24px;line-height:1.1}.tots span{font-size:11px;color:var(--mute);font-weight:700}
-.sum .t{font-size:12px;color:var(--mute);font-weight:700;display:block;margin-bottom:4px}
-.overall{display:flex;align-items:center;justify-content:space-between;background:var(--brand);color:var(--brand-ink);border-radius:16px;padding:14px 16px;font-weight:800}
-.overall b{font-size:30px;line-height:1}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.mute{color:var(--mute);font-size:13px}.hide{display:none!important}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent);z-index:7}
-#bar .in{max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 20px rgba(20,22,28,.12);padding:8px}
-#bar .bt{display:grid;gap:6px;margin-bottom:8px}
-#bar .bt div{background:var(--field);border-radius:12px;padding:5px 2px;text-align:center}
-#bar .bt b{display:block;font-size:19px;line-height:1.1}#bar .bt span{font-size:10px;color:var(--mute);font-weight:700}
-.main{width:100%;padding:16px;border:0;border-radius:15px;background:var(--brand);color:var(--brand-ink);font:inherit;font-size:17px;font-weight:800;cursor:pointer}
-.main:disabled{opacity:.35}
-.sec{width:100%;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px}
-.ov{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}
-.ov.full{background:var(--bg);align-items:center}
-.ov .sheet{width:100%;max-width:520px;background:var(--card);border-radius:24px;padding:20px;border:1px solid var(--line);max-height:88vh;overflow:auto}
-.ov.full .sheet{border:0;background:none;padding:10px}
-.ov .pic{padding:14px 14px 16px;max-height:90vh}
-.ph2{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.ph2 h3{flex:1;margin:0;font-size:20px}
-.xb{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--field);color:var(--ink);font-size:20px;font-weight:800;line-height:1;cursor:pointer}
-#pcB img{width:100%;border-radius:14px;display:block}
-#pcB .nt{margin:10px 2px 2px;font-size:14px;color:var(--ink);line-height:1.45}
-.ov h3{margin:0 0 6px;font-size:22px;letter-spacing:-.3px}
-.ov .big{font-size:60px;text-align:center;margin:6px 0}
-.sum{background:var(--field);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:15px}
-.sum div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.sum b{font-weight:800}
-.bad{outline:2px solid var(--bad)}
-#err{border-color:var(--bad)}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;z-index:30}
-#toast.on{opacity:1}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)">
+  <title>SGF Inventory System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg: #f4efe6; --paper: #fffdf8; --ink: #17160f; --muted: #6a655a; --line: #e6dfcf; --soft: #efe8d9; --field: #fbf8f1;
+      --yellow: #f7d44c; --yellow-soft: #fff1b3;
+      --ok: #23764a; --ok-bg: #e0f1e6; --warn-ink: #7a5000; --warn-bg: #fff0c2; --bad: #b3372a; --bad-bg: #fbe3df;
+      color-scheme: light dark;
+      --shadow: 0 1px 2px rgba(23,22,15,.05), 0 10px 28px rgba(23,22,15,.07);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.45;
+           padding: 0 16px calc(40px + env(safe-area-inset-bottom)); }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 18px 2px 14px; }
+    .mark { width: 42px; height: 42px; border-radius: 14px; background: var(--ink); color: var(--yellow); display: grid; place-items: center; font-weight: 800; font-size: 14px; flex: none; }
+    .brand b { font-size: 17px; font-weight: 800; line-height: 1.15; display: block; }
+    .brand span { font-size: 13px; color: var(--muted); font-weight: 500; }
+    h2 { font-size: 30px; font-weight: 800; line-height: 1.12; margin: 2px 0 4px; letter-spacing: -.015em; word-break: break-word; }
+    h3 { font-size: 20px; font-weight: 800; margin: 20px 0 8px; }
+    .card { background: var(--paper); border-radius: 28px; padding: 22px 20px; box-shadow: var(--shadow); }
+    .muted { color: var(--muted); font-size: 16px; }
+    .badge { display: inline-block; padding: 7px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; margin: 8px 0 12px; }
+    .ok { background: var(--ok-bg); color: var(--ok); }
+    .out { background: var(--bad-bg); color: var(--bad); }
+    .low { background: var(--warn-bg); color: var(--warn-ink); }
+    button, input, textarea { font: inherit; font-size: 20px; }
+    input, textarea { width: 100%; padding: 15px 16px; margin: 8px 0; color: var(--ink); background: var(--field); border: 1.5px solid var(--line); border-radius: 18px; }
+    input:focus, textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px var(--yellow-soft); }
+    textarea { min-height: 130px; font-family: inherit; }
+    ::placeholder { color: #9b9486; }
+    button { width: 100%; min-height: 64px; padding: 14px 20px; margin: 8px 0; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-weight: 700; cursor: pointer; touch-action: manipulation; transition: transform .06s, background .12s; }
+    button:active { transform: scale(.985); background: #e3d9c2; }
+    button:disabled { opacity: .5; }
+    button.main { background: var(--ink); color: #fff; }
+    button.main:active { background: #2c2a20; }
+    button.main.bad { background: var(--bad-bg); color: var(--bad); box-shadow: inset 0 0 0 2px var(--bad); }
+    button.small { min-height: 52px; font-size: 17px; font-weight: 600; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+    .item { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .item:last-child { border-bottom: 0; }
+    .item .nm { flex: 1; min-width: 0; word-break: break-word; font-weight: 600; }
+    .item .nm .muted { font-weight: 500; }
+    .item .nm button { min-width: 0; min-height: 44px; margin: 8px 0 0; font-size: 15px; padding: 8px 14px; font-weight: 600; }
+    .item button { width: auto; min-width: 104px; min-height: 52px; margin: 0; font-size: 17px; padding: 12px 20px; }
+    .stepper { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+    .stepper button { width: 68px; min-height: 68px; margin: 0; font-size: 30px; padding: 0; flex: none; }
+    .stepper input { text-align: center; margin: 0; font-size: 30px; font-weight: 800; }
+    .done { text-align: center; padding: 22px 6px 10px; }
+    .done .tick { width: 84px; height: 84px; margin: 0 auto 8px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); font-size: 46px; line-height: 84px; }
+    .done .big { font-size: 26px; font-weight: 800; margin: 10px 0 6px; line-height: 1.2; }
+    .err { background: var(--bad-bg); color: var(--bad); font-weight: 700; margin: 12px 0; padding: 13px 16px; border-radius: 16px; font-size: 17px; }
+    .foot { margin-top: 18px; text-align: center; color: var(--muted); font-size: 16px; }
+    a.loc { color: var(--ink); font-weight: 700; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+    .net-bar { border-radius: 18px; padding: 12px 16px; margin: 0 0 12px; font-size: 16px; font-weight: 600; line-height: 1.4; animation: rise .3s both; }
+    .net-bar.warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .net-bar.bad { background: var(--bad-bg); color: var(--bad); }
+    .net-bar.ok { background: var(--ok-bg); color: var(--ok); }
+    .net-bar button { width: auto; min-height: 44px; margin: 8px 8px 0 0; padding: 8px 18px; font-size: 16px; }
+    .done .tick.wait { background: var(--warn-bg); color: var(--warn-ink); font-size: 40px; }
+    .install { text-align: center; font-size: 15px; color: var(--muted); margin-top: 10px; }
+    a.loc, #content a:not(.btn) { display: inline-block; padding: 8px 2px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .chips button.chip { width: auto; min-width: 0; min-height: 52px; margin: 0; padding: 10px 18px; font-size: 18px; font-weight: 700; }
+    .chips button.chip.sel { background: var(--ink); color: #fff; }
+    .item .cart { display: flex; align-items: center; gap: 6px; flex: none; }
+    .item .cart button { width: 46px; min-width: 46px; min-height: 46px; padding: 0; margin: 0; border-radius: 999px; font-size: 24px; font-weight: 600; line-height: 1; }
+    .item .cart button.add { width: auto; min-width: 96px; padding: 0 18px; font-size: 16px; font-weight: 700; background: var(--ink); color: var(--paper); }
+    .item .cart button:disabled { opacity: .35; }
+    .item .cart .n { min-width: 62px; text-align: center; font-weight: 800; font-size: 18px; line-height: 1.1; }
+    .item .cart .n small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .item.picked { background: color-mix(in srgb, var(--yellow-soft) 55%, transparent); border-radius: 18px; padding-left: 10px; padding-right: 10px; margin: 0 -10px; }
+    .item .nm button.linkbtn { background: none; border: 0; box-shadow: none; color: var(--muted); text-decoration: underline; font-size: 14px; font-weight: 600; min-height: 36px; padding: 4px 0; margin: 4px 0 0; width: auto; }
+    .item .nm button.linkbtn.arm { color: var(--bad); text-decoration: none; }
+    #basketBar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 536px; margin: 0 auto; z-index: 30; display: none; }
+    #basketBar button { margin: 0; box-shadow: 0 10px 26px rgba(23,22,15,.28); }
+    body.hasBasket { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+    .brow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; padding: 14px 0; border-top: 1px solid var(--line); }
+    .brow .nm { flex: 1 1 100%; min-width: 0; font-weight: 700; word-break: break-word; }
+    .brow .stepper { margin: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 8px; }
+    .brow .stepper button { width: 52px; min-width: 52px; min-height: 52px; margin: 0; padding: 0; border-radius: 999px; font-size: 24px; }
+    .brow .stepper input { width: 84px; min-width: 0; margin: 0; text-align: center; font-weight: 800; font-size: 20px; min-height: 52px; }
+    .brow .x { width: 48px; min-width: 48px; min-height: 48px; margin: 0 0 0 auto; padding: 0; background: transparent; color: var(--bad); border: 1.5px solid var(--line); }
+    .chips button.chip.more { background: transparent; border: 1.5px dashed var(--line); font-weight: 600; }
+    a.btn { display: block; text-align: center; text-decoration: none; background: var(--soft); color: var(--ink); padding: 16px; border-radius: 999px; font-weight: 700; margin: 8px 0; }
+
+
+    /* polish */
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes pop { 0% { transform: scale(.5); opacity: 0; } 60% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes drawTick { from { opacity: 0; transform: scale(.6) rotate(-12deg); } to { opacity: 1; transform: none; } }
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; }
+    ::selection { background: var(--yellow); }
+    .brand { animation: rise .4s both; }
+    #content > * { animation: rise .45s cubic-bezier(.2,.7,.2,1) backwards; }
+    #content > *:nth-child(2) { animation-delay: .04s; } #content > *:nth-child(3) { animation-delay: .08s; } #content > *:nth-child(n+4) { animation-delay: .12s; }
+    .done .tick { animation: pop .5s cubic-bezier(.2,.8,.3,1.2) both; }
+    .done .big, .done .muted { animation: rise .5s .15s backwards; }
+    button, a.btn, .chip { transition: transform .15s cubic-bezier(.2,.7,.2,1), background-color .18s, color .18s, box-shadow .2s; }
+    @media (hover: hover) { button:not(:disabled):hover, a.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(23,22,15,.14); } }
+    button:not(:disabled):active { transform: scale(.97); box-shadow: none; }
+    .chips button.chip.sel { box-shadow: 0 6px 14px rgba(23,22,15,.25); transform: translateY(-1px); }
+    .badge { box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+    .err { animation: rise .25s both; }
+    .mark { background: linear-gradient(145deg, #2a281e, var(--ink)); box-shadow: 0 4px 12px rgba(23,22,15,.25); }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+    /* dark mode: follows the phone setting automatically */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14130f; --paper: #1f1d17; --ink: #f5f1e6; --muted: #a9a290; --line: #34312a; --soft: #2d2a22; --field: #17160f;
+        --yellow-soft: #3b3412;
+        --ok: #62d396; --ok-bg: #17301f; --warn-ink: #f2c14e; --warn-bg: #3a2e0e; --bad: #ff9486; --bad-bg: #3b1a16;
+        --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.35);
+      }
+      ::placeholder { color: #7d7766; }
+      button.main, .chips button.chip.sel { background: var(--yellow); color: #17160f; }
+      button.main:active { background: #ffe27a; }
+      button.main.bad { background: var(--bad-bg); color: var(--bad); }
+      button:active { background: #3a362b; }
+      .mark { background: var(--yellow); color: #17160f; box-shadow: 0 4px 14px rgba(247,212,76,.18); }
+      .badge { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+    }
+
+    @media (min-width: 700px) {
+      body { font-size: 20px; }
+      .wrap { max-width: 640px; }
+      .card { padding: 30px 28px; }
+      h2 { font-size: 36px; }
+      .brand { padding-top: 32px; }
+    }
+  </style>
 </head>
 <body>
-<main>
-<div class="top"><img class="logo" alt="Logo" src="logo.png"><div class="who"><small>Pallet Reject Counter</small><b id="hello">Kumusta</b></div><button class="lnk hide" id="chg" type="button">Hindi ikaw?</button></div>
-
-<div id="err" class="card hide"><b>Hindi makakonekta ngayon</b><p class="mute" id="errmsg"></p><button class="sec" id="retry" type="button">Subukan ulit</button></div>
-
-<div class="card">
-<div class="sh"><span class="n">1</span>Uri ng plastic</div>
-<div class="seg" id="pl"></div>
+<div class="wrap">
+  <header class="brand">
+    <div class="mark" aria-hidden="true">SGF</div>
+    <div><b>SGF Inventory System</b><span>Tools, items and supplies</span></div>
+  </header>
+  <div id="net" aria-live="polite"></div>
+  <div id="content" class="card">Sandali lang...</div>
+  <div id="foot" class="foot"></div>
 </div>
 
-<div class="card">
-<div class="sh" style="margin-bottom:6px"><span class="n">2</span>Bilangin ang rejects</div>
-<p class="mute" style="margin:0 0 12px">Piliin muna ang Whole / One Shot / Half, tapos pindutin ang + o −.</p>
-<div class="stick"><div class="seg" id="fm"></div></div>
-<div id="ctrs"></div>
-</div>
+  <script>
+    const GAS_URL = ((window.APP_CONFIG && window.APP_CONFIG.GAS_URL) || '').trim();
+    const params = new URLSearchParams(window.location.search);
+    const box = document.getElementById('content');
 
-<div class="card">
-<div class="sh"><span class="n">3</span>Total</div>
-<div class="tots" id="ftots"></div>
-<div class="sum" id="tbytype"></div>
-<div class="overall"><span>OVERALL TOTAL</span><b id="ovr">0</b></div>
-</div>
+    function h(tag, props, ...kids) {
+      const el = document.createElement(tag);
+      Object.assign(el, props || {});
+      kids.forEach(k => el.append(k));
+      return el;
+    }
 
-<details class="more">
-<summary>▸ Petsa, batch at remarks (naka-fill na)</summary>
-<div class="card">
-<div class="two"><div><label class="f" for="cd">Petsa ng bilang</label><input type="date" id="cd"></div><div><label class="f" for="bt">Batch no.</label><input id="bt" maxlength="30" inputmode="numeric"></div></div>
-<label class="f" for="rem">Remarks (hindi required)</label><textarea id="rem" rows="2"></textarea>
-</div>
-</details>
-<p class="mute" id="dstat" style="text-align:center;margin:0">Kusang nase-save ang bilang mo bilang draft</p>
-</main>
+    // ===== Offline layer =====
+    // The phone keeps a copy of the stock list. With no signal the page still opens and shows it, and
+    // hiram / isauli / kuha / report are saved on the phone and sent by themselves when the signal is back.
+    const READ_FNS = new Set(['getTool', 'getItem', 'getLocation', 'getStock', 'listLocations', 'getStaff']);
+    const QUEUE_FNS = new Set(['borrowTool', 'returnTool', 'takeConsumable', 'reportProblem', 'reportLow', 'takeMany']);
+    const WRITE_FNS = new Set(['borrowTool', 'returnTool', 'takeConsumable', 'undoTake', 'undoBorrow', 'undoReturn', 'reportProblem', 'reportLow', 'takeMany', 'undoTakeMany']);
+    const KEEP_MS = 6 * 3600 * 1000;      // the server remembers a request id this long, so older ones are not sent blindly
+    const pendingRid = {};
 
-<div id="bar"><div class="in"><button class="main" id="save" type="button" disabled>I-save ang bilang</button></div></div>
+    function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } }
 
-<div class="ov full hide" id="gate"><div class="sheet">
-<div class="big">👋</div>
-<h3 style="text-align:center">Kumusta! Ano ang pangalan mo?</h3>
-<p class="mute" style="text-align:center;margin:0 0 14px">Isang beses mo lang ito itatype. Maaalala na ito ng phone na ito.</p>
-<input id="nm" maxlength="60" placeholder="Pangalan mo" autocomplete="name" class="mb" style="font-size:18px;text-align:center">
-<button class="main" id="nmok" type="button">Tuloy</button>
-</div></div>
+    function newRid() {
+      const a = new Uint8Array(12);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+      else a.forEach((_, i) => a[i] = Math.floor(Math.random() * 256));
+      return 'r' + Array.from(a, x => x.toString(16).padStart(2, '0')).join('');
+    }
 
-<div class="ov hide" id="cf"><div class="sheet">
-<h3>Tingnan muna bago i-save</h3>
-<div class="mute" id="cfwho"></div>
-<div class="sum" id="cfsum"></div>
-<button class="main" id="cfyes" type="button">Oo, i-save</button>
-<button class="sec" id="cfno" type="button">Balik</button>
-</div></div>
+    function netError(msg) { const e = new Error(msg || 'Failed to fetch'); e.net = true; return e; }
 
-<div class="ov hide" id="done"><div class="sheet" style="text-align:center">
-<div class="big">✅</div>
-<h3>Na-save na! Salamat<span id="dnm"></span></h3>
-<p class="mute" style="margin:0 0 12px">Nasa sheet na ang bilang mo.</p>
-<button class="main" id="dok" type="button">Bilang ulit</button>
-</div></div>
+    // One request. Any failure to get an answer (no signal, too slow, bad reply) is a "net" error.
+    async function post(body, ms) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), ms);
+      let data;
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST', redirect: 'follow', signal: ctl.signal,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw netError('Server HTTP ' + res.status);
+        data = await res.json();
+      } catch (e) {
+        throw e && e.net ? e : netError();
+      } finally { clearTimeout(timer); }
+      if (!data.ok && data.rpcError) throw new Error(data.rpcError);
+      return data.result;
+    }
 
-<div class="ov hide" id="pc"><div class="sheet pic">
-<div class="ph2"><h3 id="pcT"></h3><button class="xb" id="pcX" type="button" aria-label="Isara">✕</button></div>
-<div id="pcB"></div>
-</div></div>
+    // --- the copy kept on the phone ---
+    let snap = lsGet('sgf_snap', null);        // { t, stock, locations, names }
+    let snapBusy = false, servedOffline = false, justSent = false;
 
-<div id="toast"></div>
-<script src="config.js"></script>
-<script src="api.js"></script>
-<script>
-const $=s=>document.querySelector(s);
-const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const pad=n=>String(n).padStart(2,'0');
-const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    async function refreshSnap(force) {
+      if (snapBusy || lsGet('sgf_queue', []).length) return;
+      if (!force && snap && Date.now() - snap.t < 5 * 60000) return;
+      snapBusy = true;
+      try {
+        const [stock, locations, staff] = await Promise.all([
+          post({ fn: 'getStock', args: [] }, 12000), post({ fn: 'listLocations', args: [] }, 12000), post({ fn: 'getStaff', args: [] }, 12000)]);
+        snap = { t: Date.now(), stock: stock, locations: locations, names: (staff && staff.names) || [] };
+        lsSet('sgf_snap', snap);
+      } catch (_) { /* keep the old copy */ } finally { snapBusy = false; }
+    }
 
-const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const COLORS=['var(--c0)','var(--c1)','var(--c2)'];
-const DEF_FORMS=[{name:'Whole',w:1},{name:'One Shot',w:1},{name:'Half',w:0.5}];
-const FALLBACK={defects:['Short Shot','Off Set Welding','Over Scrape','Warp','Off Color'].map(n=>({name:n,note:''})),plastics:['PP','PEHD'],forms:DEF_FORMS};
-let cfg={defects:[],plastics:[],forms:DEF_FORMS},cfgKey='',guide=null,guideBusy=false;
-let lines=[],plastic=ls.get('sm_plastic')||'',form=ls.get('sm_form')||'',by=(ls.get('sm_by')||'').trim(),batchAuto=true,saving=false;
+    const keyOf = x => String(x || '').trim().toLowerCase();
 
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2800)}
-function showErr(m){$('#errmsg').textContent=m;$('#err').classList.remove('hide')}
+    // Units: pcs/box are whole numbers; kg, g, L, mL, m can have decimals.
+    const isDec = u => ['kg', 'g', 'L', 'mL', 'm'].includes(u);
+    const fmt = (n, u) => String(n) + ' ' + (u || 'pcs');
+    const round2 = n => Math.round(n * 100) / 100;
 
-// ---------- name (asked once, remembered on this phone) ----------
-function hello(){$('#hello').textContent=by?'Hi, '+by:'Kumusta';$('#chg').classList.toggle('hide',!by)}
-function askName(){$('#nm').value=by;$('#gate').classList.remove('hide');setTimeout(()=>$('#nm').focus(),50)}
-$('#nmok').onclick=()=>{
-  const v=$('#nm').value.replace(/\s+/g,' ').trim();
-  if(!v){$('#nm').classList.add('bad');setTimeout(()=>$('#nm').classList.remove('bad'),2000);toast('Pakilagay ang pangalan mo');return}
-  by=v;ls.set('sm_by',by);$('#gate').classList.add('hide');hello();restoreDraft();
-};
-$('#nm').onkeydown=e=>{if(e.key==='Enter')$('#nmok').click()};
-$('#chg').onclick=askName;
+    function offlineRead(fn, args) {
+      if (!snap) return undefined;
+      const st = snap.stock, a = String(args[0] || '').trim(), up = a.toUpperCase(), lo = a.toLowerCase();
+      if (fn === 'getStock') return st;
+      if (fn === 'getStaff') return { names: snap.names || [] };
+      if (fn === 'listLocations') {
+        return (snap.locations || []).map(l => ({
+          id: l.id, name: l.name,
+          items: st.items.filter(i => keyOf(i.location) === keyOf(l.name)).length,
+          tools: st.tools.filter(t => keyOf(t.location) === keyOf(l.name)).length
+        }));
+      }
+      if (fn === 'getTool') {
+        const t = st.tools.find(x => String(x.id).toUpperCase() === up);
+        if (!t) return { found: false };
+        return { found: true, id: t.id, name: t.name, status: t.status || 'Available', borrower: t.borrower || '', location: t.location || '',
+                 locationId: t.locationId || '', since: t.since || '', ageMin: null, broken: !!t.broken, note: '', category: t.category || '' };
+      }
+      if (fn === 'getItem') {
+        const i = st.items.find(x => String(x.id).toUpperCase() === up);
+        if (!i) return { found: false };
+        return { found: true, id: i.id, name: i.name, qty: i.qty, type: i.type, min: i.min, unit: i.unit || 'pcs', flagged: !!i.flagged, flagBy: i.flagBy || '', category: i.category || '', location: i.location || '', locationId: i.locationId || '' };
+      }
+      if (fn === 'getLocation') {
+        const l = (snap.locations || []).find(x => String(x.id).toUpperCase() === up || keyOf(x.name) === lo);
+        if (!l) return { found: false };
+        return {
+          found: true, id: l.id, name: l.name,
+          items: st.items.filter(i => keyOf(i.location) === keyOf(l.name)).map(i => ({ id: i.id, name: i.name, qty: i.qty, type: i.type, min: i.min, unit: i.unit || 'pcs', flagged: !!i.flagged, category: i.category || '' }))
+            .sort((x, y) => x.name.toLowerCase() < y.name.toLowerCase() ? -1 : 1),
+          tools: st.tools.filter(t => keyOf(t.location) === keyOf(l.name)).map(t => ({ id: t.id, name: t.name, status: t.status || 'Available', borrower: t.borrower || '', broken: !!t.broken, category: t.category || '' }))
+        };
+      }
+      return undefined;
+    }
 
-// ---------- pickers + counters ----------
-function buildSeg(box,list,cur,on){box.innerHTML='';list.forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.className=n===cur?'on':'';b.onclick=()=>on(n);box.appendChild(b)})}
-function buildPickers(){
-  if(cfg.plastics.indexOf(plastic)<0)plastic='';
-  if(!cfg.forms.some(f=>f.name===form))form=cfg.forms[0].name;
-  buildSeg($('#pl'),cfg.plastics,plastic,p=>{plastic=p;ls.set('sm_plastic',p);buildPickers();touch()});
-  buildSeg($('#fm'),cfg.forms.map(f=>f.name),form,f=>{form=f;ls.set('sm_form',f);buildPickers();renderCounters()});
-}
-const getLine=(t,f)=>lines.find(l=>l.type===t&&l.form===f);
-function setLine(t,f,count){let l=getLine(t,f);if(!l){l={type:t,form:f,count:0,kg:0};lines.push(l)}l.count=count;if(l.count<=0)lines.splice(lines.indexOf(l),1)}
-function breakdown(t){return cfg.forms.map(f=>{const l=getLine(t,f.name);return l&&l.count>0?f.name+' '+l.count:''}).filter(Boolean).join(' · ')}
-function renderCounters(){
-  const box=$('#ctrs');box.innerHTML='';
-  cfg.defects.forEach(d=>{
-    const c=document.createElement('div');c.className='ctr';
-    c.innerHTML='<div class="hd2"><div class="nm"></div><button class="see" type="button">📷 Litrato</button></div><div class="bd"></div><div class="rw"><button type="button" class="b" aria-label="bawas">−</button><input class="ci" inputmode="numeric" aria-label="bilang"><button type="button" class="b plus" aria-label="dagdag">+</button></div>';
-    c.querySelector('.nm').textContent=d.name;
-    const i=c.querySelector('.ci'),m=c.querySelectorAll('button.b')[0],p=c.querySelectorAll('button.b')[1],bd=c.querySelector('.bd'),see=c.querySelector('.see');
-    const cur=()=>{const l=getLine(d.name,form);return l?l.count:0};
-    const show=()=>{i.value=cur();bd.textContent=breakdown(d.name)};
-    const set=v=>{v=Math.max(0,Math.min(99999,Math.floor(Number(v)||0)));setLine(d.name,form,v);show();upd();touch()};
-    m.onclick=()=>set(cur()-1);p.onclick=()=>set(cur()+1);i.onchange=()=>set(i.value);i.onfocus=()=>i.select();
-    see.onclick=()=>openPic(d);
-    show();box.appendChild(c);
-  });
-  upd();
-}
-// ---------- popup ng litrato (guide) ----------
-async function openPic(d){
-  $('#pcT').textContent=d.name;$('#pcB').innerHTML='<p class="mute" style="text-align:center;padding:24px 0">Sandali lang...</p>';
-  $('#pc').classList.remove('hide');
-  if(guide===null&&!guideBusy){guideBusy=true;try{guide=await run('getGuide')}catch(e){guide={}}guideBusy=false}
-  while(guide===null)await new Promise(r=>setTimeout(r,150));
-  if($('#pc').classList.contains('hide')||$('#pcT').textContent!==d.name)return;
-  const box=$('#pcB');box.innerHTML='';
-  const key=slug(d.name);
-  if(guide&&guide[key]){const im=document.createElement('img');im.src=guide[key];im.alt=d.name;box.appendChild(im)}
-  const nt=d.tl||d.note;if(nt){const n=document.createElement('p');n.className='nt';n.textContent=nt;box.appendChild(n)}
-  if(!box.children.length)box.innerHTML='<p class="mute" style="text-align:center;padding:24px 0">Wala pang litrato para dito.</p>';
-}
-function closePic(){$('#pc').classList.add('hide')}
-$('#pcX').onclick=closePic;
-$('#pc').onclick=e=>{if(e.target===$('#pc'))closePic()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePic()});
+    // What the server will do with a name: match the staff list, otherwise "Bisita: ...".
+    function shownName(who) {
+      who = String(who || '').trim().replace(/\s+/g, ' ');
+      const names = (snap && snap.names) || [];
+      const hit = names.find(n => keyOf(n) === keyOf(who));
+      if (hit) return hit;
+      return names.length && who ? 'Bisita: ' + who.replace(/^bisita:\s*/i, '') : who;
+    }
 
-function upd(){
-  const ft=$('#ftots');ft.innerHTML='';ft.style.gridTemplateColumns='repeat('+cfg.forms.length+',1fr)';
-  let all=0;
-  cfg.forms.forEach((f,i)=>{const n=lines.filter(l=>l.form===f.name).reduce((a,l)=>a+l.count,0),d=document.createElement('div');all+=n;
-    d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=n;d.querySelector('span').textContent=f.name.toUpperCase();d.style.boxShadow='inset 0 -3px 0 '+COLORS[i%3];ft.appendChild(d)});
-  const tb=$('#tbytype');tb.innerHTML='<span class="t">Bawat reject type</span>';
-  let any=false;
-  cfg.defects.forEach(d=>{const n=lines.filter(l=>l.type===d.name).reduce((a,l)=>a+l.count,0);if(!n)return;any=true;const r=document.createElement('div');r.innerHTML='<span></span><b></b>';r.children[0].textContent=d.name;r.children[1].textContent=n;tb.appendChild(r)});
-  if(!any){const p=document.createElement('div');p.innerHTML='<span class="mute">Wala pang nabilang</span>';tb.appendChild(p)}
-  $('#ovr').textContent=all;
-  $('#save').textContent=all?'I-save ang bilang ('+all+')':'I-save ang bilang';
-  $('#save').disabled=saving||!lines.some(l=>l.count>0);
-}
+    // Saved actions change the phone's copy right away, so the page matches what the person just did.
+    function applyLocal(fn, args) {
+      if (!snap) return;
+      const st = snap.stock, id = String(args[0] || '').toUpperCase();
+      if (fn === 'borrowTool') {
+        const t = st.tools.find(x => String(x.id).toUpperCase() === id);
+        if (t) { t.status = 'Borrowed'; t.borrower = shownName(args[1]); t.since = new Date().toISOString(); }
+      } else if (fn === 'returnTool') {
+        const t = st.tools.find(x => String(x.id).toUpperCase() === id);
+        const l = (snap.locations || []).find(x => String(x.id).toUpperCase() === String(args[1] || '').toUpperCase() || keyOf(x.name) === keyOf(args[1]));
+        if (t && l) { t.status = 'Available'; t.borrower = ''; t.since = ''; t.location = l.name; t.locationId = l.id; t.broken = /^(sira|broken|bad)$/i.test(String(args[2] || '')); }
+      } else if (fn === 'takeConsumable') {
+        const i = st.items.find(x => String(x.id).toUpperCase() === id);
+        if (i) i.qty = Math.max(0, round2(i.qty - (parseFloat(args[1]) || 0)));
+      } else if (fn === 'takeMany') {
+        (Array.isArray(args[0]) ? args[0] : []).forEach(ln => {
+          const i = st.items.find(x => String(x.id).toUpperCase() === String(ln.id || '').toUpperCase());
+          if (i) i.qty = Math.max(0, round2(i.qty - (parseFloat(ln.qty) || 0)));
+        });
+      } else if (fn === 'reportLow') {
+        const i = st.items.find(x => String(x.id).toUpperCase() === id);
+        if (i) { i.flagged = true; i.flagBy = shownName(args[1]); }
+      }
+      lsSet('sgf_snap', snap);
+    }
 
-// ---------- config + batch ----------
-async function loadConfig(){
-  try{
-    const c=await run('getConfig');
-    if(!c||!c.defects)throw new Error('Hindi naibalik ng script ang settings. Sabihan ang auditor na i-deploy ang pinakabagong Code.gs bilang new version.');
-    if(!c.forms||!c.forms.length)c.forms=DEF_FORMS;
-    if(c.warning)showErr(c.warning);else $('#err').classList.add('hide');
-    const k=JSON.stringify(c);if(k!==cfgKey){cfg=c;cfgKey=k;buildPickers();renderCounters()}
-  }catch(e){showErr((e&&e.message)||'May hindi inaasahang error');if(!cfg.defects.length){cfg=FALLBACK;cfgKey='';buildPickers();renderCounters()}}
-}
-$('#retry').onclick=()=>{loadConfig();loadBatch()};
-async function loadBatch(){if(!batchAuto)return;try{const n=await run('getNextBatch');if(batchAuto)$('#bt').value=n}catch(e){}}
-$('#bt').oninput=()=>{batchAuto=false;touch()};
-$('#cd').value=ymd(new Date());
-$('#cd').onchange=()=>{if(!$('#cd').value)$('#cd').value=ymd(new Date());touch()};
-$('#rem').oninput=touch;
+    // --- saved actions waiting for signal ---
+    let flushing = false, flushTimer = null;
 
-// ---------- draft (kept if the phone or Chrome resets) ----------
-let dTimer=null;
-const tstr=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
-function setDraftStatus(t){$('#dstat').textContent=t||'Kusang nase-save ang bilang mo bilang draft'}
-function hasDraft(){return lines.some(l=>l.count>0)||$('#rem').value.trim()!==''}
-function draftObj(){return{by:by,plastic:plastic,batch:$('#bt').value.trim(),date:$('#cd').value,lines:lines,remarks:$('#rem').value}}
-function touch(){
-  clearTimeout(dTimer);
-  if(!hasDraft()){ls.set('sm_draft','');return}
-  const o=draftObj();o.saved=Date.now();ls.set('sm_draft',JSON.stringify(o));
-  setDraftStatus('Sine-save ang draft...');dTimer=setTimeout(saveDraftNow,1200);
-}
-async function saveDraftNow(){
-  clearTimeout(dTimer);if(!hasDraft()||!by)return;
-  try{await run('saveDraft',by,draftObj());setDraftStatus('Na-save ang draft ✓ '+tstr())}catch(e){setDraftStatus('Sa phone na ito lang na-save')}
-}
-async function restoreDraft(){
-  if(lines.length||!by)return;
-  let best=null;
-  try{const l=JSON.parse(ls.get('sm_draft')||'null');if(l&&l.lines&&(!l.by||l.by===by))best=l}catch(e){}
-  try{const s=await run('getDraft',by);if(s&&s.lines&&(!best||(s.saved||0)>(best.saved||0)))best=s}catch(e){}
-  if(!best||!best.lines.length)return;
-  lines=best.lines.filter(l=>l&&l.count>0&&cfg.defects.some(d=>d.name===l.type)&&cfg.forms.some(f=>f.name===l.form));
-  if(!lines.length)return;
-  if(best.plastic)plastic=best.plastic;
-  if(best.batch){$('#bt').value=best.batch;batchAuto=false}if(best.date)$('#cd').value=best.date;
-  $('#rem').value=best.remarks||'';
-  buildPickers();renderCounters();setDraftStatus('Naibalik ang huling bilang mo ✓');toast('Naibalik ang hindi pa na-save na bilang');
-}
+    function enqueue(fn, args, rid) {
+      const q = lsGet('sgf_queue', []);
+      q.push({ fn: fn, args: args, rid: rid || newRid(), at: Date.now(), label: about || '' });
+      if (!lsSet('sgf_queue', q)) throw netError();
+      applyLocal(fn, args);
+      renderNet();
+      scheduleFlush(15000);
+      return { ok: true, queued: true, msg: 'Naka-save sa phone.' };
+    }
 
-// ---------- save (with a check screen) ----------
-$('#save').onclick=()=>{
-  if(saving||!lines.some(l=>l.count>0))return;
-  if(!by){askName();return}
-  if(!plastic){toast('Piliin muna kung PP o PEHD');window.scrollTo({top:0,behavior:'smooth'});return}
-  $('#cfwho').textContent='Binilang ni '+by+' • '+plastic+' • Batch '+($('#bt').value||'-');
-  const s=$('#cfsum');s.innerHTML='';
-  cfg.defects.forEach(d=>{const t=breakdown(d.name);if(!t)return;const r=document.createElement('div');r.innerHTML='<span></span><b></b>';r.children[0].textContent=d.name;r.children[1].textContent=t;s.appendChild(r)});
-  $('#cf').classList.remove('hide');
-};
-$('#cfno').onclick=()=>$('#cf').classList.add('hide');
-$('#cfyes').onclick=async()=>{
-  if(saving)return;saving=true;$('#cfyes').disabled=true;$('#cfyes').textContent='Sine-save...';
-  try{
-    await run('saveCount',{date:$('#cd').value,by:by,plastic:plastic,batch:$('#bt').value.trim(),remarks:$('#rem').value.trim(),entries:lines.filter(l=>l.count>0)});
-    lines=[];$('#rem').value='';ls.set('sm_draft','');run('clearDraft',by).catch(()=>{});setDraftStatus('');
-    batchAuto=true;loadBatch();renderCounters();
-    $('#cf').classList.add('hide');$('#dnm').textContent=', '+by.split(' ')[0]+'!';$('#done').classList.remove('hide');
-  }catch(e){toast('Hindi na-save: '+((e&&e.message)||'error')+'. Nandito pa rin ang bilang mo, subukan ulit.')}
-  saving=false;$('#cfyes').disabled=false;$('#cfyes').textContent='Oo, i-save';upd();
-};
-$('#dok').onclick=()=>$('#done').classList.add('hide');
+    function scheduleFlush(ms) { clearTimeout(flushTimer); flushTimer = setTimeout(flushQueue, ms || 20000); }
 
-// ---------- start ----------
-hello();if(!by)askName();
-if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
-loadConfig().then(()=>{restoreDraft()});loadBatch();
-</script>
+    function failedItem(it, msg, local) {
+      const f = lsGet('sgf_failed', []);
+      f.push({ label: it.label || it.fn, msg: msg, local: !!local, at: Date.now() });
+      lsSet('sgf_failed', f.slice(-10));
+    }
+
+    async function flushQueue() {
+      if (flushing) return;
+      const q = lsGet('sgf_queue', []);
+      if (!q.length) return;
+      flushing = true;
+      let sent = 0;
+      try {
+        while (q.length) {
+          const it = q[0];
+          if (Date.now() - it.at > KEEP_MS) { failedItem(it, 'Luma na ito (higit 6 oras) kaya hindi ipinadala. Sabihin sa admin.', true); q.shift(); lsSet('sgf_queue', q); continue; }
+          try {
+            const r = await post({ fn: it.fn, args: it.args, rid: it.rid, at: it.at }, 20000);
+            const dup = it.fn === 'borrowTool' && r && r.ok === false && /^Already borrowed by (.+)\.$/i.exec(r.msg || '') &&
+                        keyOf(/^Already borrowed by (.+)\.$/i.exec(r.msg)[1]).replace(/^bisita:\s*/, '') === keyOf(it.args[1]);
+            if (r && r.ok === false && !dup) failedItem(it, r.msg);
+            sent++;
+          } catch (e) {
+            if (e.net) break;                   // still no signal: keep it and try later
+            failedItem(it, e.message);          // the server refused it: tell the person
+          }
+          q.shift(); lsSet('sgf_queue', q);
+        }
+      } finally { flushing = false; }
+      if (q.length) scheduleFlush(); else if (sent) { justSent = true; setTimeout(() => { justSent = false; renderNet(); }, 6000); await refreshSnap(true); }
+      renderNet();
+    }
+
+    function renderNet() {
+      const el = document.getElementById('net');
+      if (!el) return;
+      el.innerHTML = '';
+      const bar = (cls, text, ...btns) => { const d = h('div', { className: 'net-bar ' + cls, textContent: text }); btns.forEach(b => d.append(document.createElement('br'), b)); el.append(d); };
+      const q = lsGet('sgf_queue', []);
+      if (servedOffline && snap) {
+        const m = Math.floor((Date.now() - snap.t) / 60000);
+        bar('warn', 'Walang signal. Ito ang huling nakita (' + (m < 2 ? 'ngayon lang' : ago(m)) + '). Puwede ka pa ring humiram o kumuha - ipapadala ito pagbalik ng signal.');
+      }
+      if (q.length) bar('warn', 'May ' + q.length + ' na naka-save sa phone na hindi pa naipapadala.', button('Ipadala ngayon', 'small', () => flushQueue()));
+      lsGet('sgf_failed', []).forEach((f, i) => bar('bad', 'Hindi natuloy: ' + f.label + ' - ' + (f.local ? f.msg : tl(f.msg)),
+        button('OK', 'small', () => { const all = lsGet('sgf_failed', []); all.splice(i, 1); lsSet('sgf_failed', all); renderNet(); })));
+      if (justSent && !q.length) bar('ok', 'Naipadala na ang mga naka-save. Salamat!');
+    }
+
+    function setOffline(v) {
+      if (servedOffline === v) { if (v) renderNet(); return; }
+      servedOffline = v;
+      renderNet();
+      if (!v) flushQueue();
+    }
+
+    async function callServer(fn, ...args) {
+      const key = fn + '|' + JSON.stringify(args);
+      const body = { fn, args };
+      if (WRITE_FNS.has(fn)) body.rid = pendingRid[key] || (pendingRid[key] = newRid());
+      const isRead = READ_FNS.has(fn);
+      try {
+        const out = await post(body, isRead && snap ? 5000 : 20000);
+        delete pendingRid[key];
+        if (isRead) setOffline(false);
+        return out;
+      } catch (e) {
+        if (!e.net) { delete pendingRid[key]; throw e; }          // the server answered with an error
+        if (isRead) {
+          const d = offlineRead(fn, args);
+          if (d !== undefined) { setOffline(true); return d; }
+        } else if (QUEUE_FNS.has(fn)) {
+          delete pendingRid[key];
+          return enqueue(fn, args, body.rid);
+        }
+        throw e;
+      }
+    }
+
+    // Server messages are in English. Staff always see them in Tagalog, in plain words.
+    const MSGS = [
+      [/Enter the borrower/i, 'Ilagay muna ang pangalan mo.'],
+      [/^Tool not found/i, 'Hindi nahanap ang tool na ito.'],
+      [/Set this tool's location first/i, 'Wala pang lokasyon ang tool na ito. Sabihin sa admin.'],
+      [/^Already borrowed by (.+)\.$/i, m => 'Hawak na ni ' + m[1] + ' ang tool na ito. I-refresh ang page.'],
+      [/Enter where the tool was put back/i, 'Piliin kung saan ibabalik ang tool.'],
+      [/not currently borrowed|This tool is not borrowed/i, 'Naisauli na ang tool na ito. I-refresh ang page.'],
+      [/already borrowed/i, 'Hawak na ng iba ang tool na ito. I-refresh ang page.'],
+      [/^Location not found/i, 'Hindi nahanap ang lugar na ito.'],
+      [/^Item not found/i, 'Hindi nahanap ang item na ito.'],
+      [/is not a consumable/i, 'Hindi ito puwedeng kunin.'],
+      [/^(May sira .*|Naipaalam .*)$/, m => m[1]],
+      [/^Quantity must be a number/i, 'Ang dami ay dapat numero na higit sa 0 (hanggang 2 decimal).'],
+      [/^Quantity must be/i, 'Ang dami ay dapat buong numero, 1 pataas.'],
+      [/^Only 0 /i, 'Ubos na ang stock nito.'],
+      [/^Only ([\d.]+ \S+) of /i, m => 'Ang natitira na lang ay ' + m[1] + '. Bawasan ang kukunin.'],
+      [/^Only ([\d.]+) /i, m => 'Ang natitira na lang ay ' + m[1] + '. Bawasan ang kukunin.'],
+      [/^Cannot undo|Hindi na ito maaaring/i, 'Hindi na ito ma-undo. Sabihin sa admin.'],
+      [/maraming report/i, 'Maraming report ngayon. Subukan ulit mamaya.'],
+      [/^Write the problem/i, 'Isulat muna kung ano ang problema.'],
+      [/lock/i, 'Maraming gumagamit ngayon. Subukan ulit.'],
+      [/Failed to fetch|NetworkError|Load failed|network/i, 'Walang internet o mahina ang signal. Subukan ulit.']
+    ];
+    function tl(msg) {
+      msg = String(msg || '');
+      for (const [re, out] of MSGS) {
+        const m = re.exec(msg);
+        if (m) return typeof out === 'function' ? out(m) : out;
+      }
+      return 'May problema. Subukan ulit, o ipaalam sa admin.';
+    }
+
+    const CONTACT = ((window.APP_CONFIG && window.APP_CONFIG.ADMIN_CONTACT) || '').trim();
+    let about = '';   // what the person was looking at, sent along with a problem report
+
+    // Remember the person's name on this phone only.
+    const store = {
+      get(k) { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+    };
+
+    function button(text, cls, onclick) {
+      return h('button', { className: cls || '', textContent: text, onclick: onclick });
+    }
+
+    function errorLine(text) {
+      const old = box.querySelector('.err');
+      if (old) old.remove();
+      box.append(h('div', { className: 'err', textContent: text }));
+    }
+
+    // Wraps a server call: shows an error if it fails, calls onOk(result) if it works.
+    async function run(btn, fn, args, onOk) {
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Sandali lang...';
+      try {
+        const r = await callServer(fn, ...args);
+        if (r && r.queued) { queuedScreen(); return; }
+        if (!r.ok) { btn.disabled = false; btn.textContent = label; errorLine(tl(r.msg)); return; }
+        onOk(r);
+      } catch (e) {
+        btn.disabled = false; btn.textContent = label;
+        errorLine(tl(e.message || e));
+      }
+    }
+
+    // ----- Names: tap your name instead of typing it -----
+    let staffP = null;
+    function staffNames() {
+      if (!staffP) staffP = callServer('getStaff').then(r => (r && r.names) || []).catch(() => []);
+      return staffP;
+    }
+
+    // names empty -> a plain text box. Otherwise name buttons plus "Iba pa..." for visitors.
+    function namePicker(names, placeholder) {
+      const remembered = store.get('tt_name');
+      const wrap = h('div');
+      if (!names.length) {
+        const input = h('input', { placeholder: placeholder, value: remembered, autocomplete: 'name' });
+        wrap.append(input);
+        return { el: wrap, value: () => input.value.trim() };
+      }
+      let picked = names.find(n => n.toLowerCase() === remembered.toLowerCase()) || '';
+      let guest = false;
+      const chips = h('div', { className: 'chips' });
+      const guestIn = h('input', { placeholder: 'Isulat ang pangalan mo', autocomplete: 'off', style: 'display:none' });
+      const draw = () => {
+        chips.innerHTML = '';
+        names.forEach(n => chips.append(h('button', {
+          type: 'button', className: 'chip' + (!guest && picked === n ? ' sel' : ''), textContent: n,
+          onclick: () => { picked = n; guest = false; guestIn.style.display = 'none'; draw(); }
+        })));
+        chips.append(h('button', {
+          type: 'button', className: 'chip more' + (guest ? ' sel' : ''), textContent: 'Iba pa...',
+          onclick: () => { guest = true; picked = ''; guestIn.style.display = 'block'; draw(); guestIn.focus(); }
+        }));
+      };
+      draw();
+      wrap.append(chips, guestIn);
+      return { el: wrap, value: () => guest ? guestIn.value.trim() : picked };
+    }
+
+    function ago(min) {
+      if (min === null || min === undefined) return '';
+      if (min < 2) return 'ngayon lang';
+      if (min < 60) return min + ' minuto na';
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return hr + ' oras na';
+      const d = Math.floor(hr / 24);
+      return d + (d === 1 ? ' araw na' : ' araw na');
+    }
+
+    function sameName(a, b) {
+      const clean = x => String(x || '').replace(/^bisita:\s*/i, '').trim().toLowerCase();
+      return !!clean(a) && clean(a) === clean(b);
+    }
+
+    // Shown when there was no signal: the action is saved on the phone and sent later.
+    function queuedScreen() {
+      box.innerHTML = '';
+      box.append(h('div', { className: 'done' },
+        h('div', { className: 'tick wait', textContent: '\u23F3' }),
+        h('div', { className: 'big', textContent: 'Naka-save sa phone' }),
+        h('div', { className: 'muted', textContent: 'Walang signal ngayon. Ipapadala ito pagbalik ng signal - hindi mo na kailangang ulitin.' })),
+        button('Bumalik', 'small', () => location.reload()));
+    }
+
+    // Green "done" screen. undo = { label, fn } runs once, then back() reloads the page content.
+    function doneScreen(title, detail, undo, back) {
+      box.innerHTML = '';
+      const d = h('div', { className: 'done' },
+        h('div', { className: 'tick', textContent: '✔' }),
+        h('div', { className: 'big', textContent: title }),
+        h('div', { className: 'muted', textContent: detail || '' }));
+      box.append(d);
+      if (undo) {
+        box.append(button('Mali? I-undo', '', async function () {
+          this.disabled = true;
+          try {
+            const r = await undo();
+            if (!r.ok) { errorLine(tl(r.msg)); this.disabled = false; return; }
+            back('Na-undo na.');
+          } catch (e) { errorLine(tl(e.message || e)); this.disabled = false; }
+        }));
+      }
+    }
+
+    function note(text) {
+      if (text) box.prepend(h('div', { className: 'badge ok', textContent: text }));
+    }
+
+    function locLink(name, locId) {
+      if (!name) return 'Wala pang lokasyon';
+      if (!locId) return name;
+      return h('a', { className: 'loc', href: 'view.html?loc=' + encodeURIComponent(locId), textContent: name });
+    }
+
+    // ----- Tool: Hiram / Isauli -----
+    async function showTool(id, msg) {
+      const [t, names] = await Promise.all([callServer('getTool', id), staffNames()]);
+      box.innerHTML = '';
+      if (!t.found) { box.textContent = 'Hindi nahanap ang tool na ito.'; return; }
+      about = 'Tool: ' + t.name + ' (' + t.id + ')';
+      box.append(h('h2', { textContent: t.name }), h('div', { className: 'muted', textContent: t.id }));
+
+      if (!t.location) {
+        box.append(h('p', { textContent: 'Wala pang lokasyon ang tool na ito. Sabihin sa admin.' }));
+        note(msg);
+        return;
+      }
+
+      if (t.status !== 'Borrowed' && t.broken) {
+        box.append(h('span', { className: 'badge out', textContent: 'May sira' }),
+          h('p', {}, 'Nasa: ', locLink(t.location, t.locationId)),
+          h('p', { textContent: 'Hindi muna ito puwedeng hiramin. Sabihin sa admin.' + (t.note ? ' (' + t.note + ')' : '') }));
+      } else if (t.status !== 'Borrowed') {
+        box.append(h('span', { className: 'badge ok', textContent: 'Available' }),
+          h('p', {}, 'Nasa: ', locLink(t.location, t.locationId)));
+        const picker = namePicker(names, 'Pangalan mo');
+        box.append(h('div', { className: 'muted', textContent: 'Sino ang hihiram?' }), picker.el);
+        const go = button('Hiramin', 'main', function () {
+          const who = picker.value();
+          if (!who) { errorLine('Piliin o ilagay muna ang pangalan mo.'); return; }
+          run(this, 'borrowTool', [t.id, who], () => {
+            store.set('tt_name', who);
+            doneScreen('Hiniram mo na ang ' + t.name, 'Ibalik sa ' + t.location + ' pagkatapos gamitin.',
+              () => callServer('undoBorrow', t.id), m => showTool(id, m));
+          });
+        });
+        box.append(go);
+      } else {
+        box.append(h('span', { className: 'badge out', textContent: 'Hawak ni ' + t.borrower }),
+          h('div', { className: 'muted', textContent: t.ageMin !== null && t.ageMin !== undefined ? 'Kinuha ' + ago(t.ageMin) : '' }));
+        const finish = (loc, locName, cond, why) => function () {
+          run(this, 'returnTool', [t.id, loc, cond, why || ''], r => {
+            doneScreen('Naibalik na ang ' + t.name,
+              cond === 'sira' ? 'Nasa ' + locName + ' na ito. Naipaalam sa admin na may sira.' : 'Nasa ' + locName + ' na ito.',
+              () => callServer('undoReturn', t.id, t.borrower, t.location, t.since), m => showTool(id, m));
+          });
+        };
+        // Before returning, ask: is the tool still okay? A broken tool is reported to the admin right away.
+        const giveBack = (loc, locName) => function () {
+          box.innerHTML = '';
+          box.append(h('h2', { textContent: 'Okay pa ba ang ' + t.name + '?' }), h('div', { className: 'muted', textContent: 'Isasauli sa ' + locName }));
+          const why = h('input', { placeholder: 'Ano ang sira? (puwedeng laktawan)', style: 'display:none', maxLength: 200 });
+          box.append(button('Okay pa', 'main', finish(loc, locName, 'ok')),
+            button('May sira', 'main bad', function () {
+              if (why.style.display === 'none') {
+                why.style.display = 'block'; why.focus();
+                this.textContent = 'Ipadala: may sira';
+                return;
+              }
+              finish(loc, locName, 'sira', why.value.trim()).call(this);
+            }),
+            why,
+            button('Bumalik', 'small', () => showTool(id)));
+        };
+        box.append(button('Isauli sa ' + t.location, 'main', giveBack(t.locationId || t.location, t.location)));
+        const other = button('Ibang lugar...', 'small', async function () {
+          this.disabled = true;
+          try {
+            const list = await callServer('listLocations');
+            this.remove();
+            box.append(h('h3', { textContent: 'Saan mo ilalagay?' }));
+            list.forEach(l => box.append(button(l.name, 'small', giveBack(l.id, l.name))));
+          } catch (e) { errorLine(tl(e.message || e)); this.disabled = false; }
+        });
+        box.append(other);
+        // Just borrowed this by mistake? The same person can cancel it for a few minutes.
+        if (t.ageMin !== null && t.ageMin !== undefined && t.ageMin <= 10 && sameName(store.get('tt_name'), t.borrower)) {
+          box.append(button('Mali ang pagkuha? Kanselahin', 'small', async function () {
+            this.disabled = true;
+            try {
+              const r = await callServer('undoBorrow', t.id);
+              if (!r.ok) { errorLine(tl(r.msg)); this.disabled = false; return; }
+              showTool(id, 'Na-cancel na ang paghiram.');
+            } catch (e) { errorLine(tl(e.message || e)); this.disabled = false; }
+          }));
+        }
+      }
+      note(msg);
+    }
+
+    // ----- Consumable: Kumuha -----
+    // ----- Basket: take several consumables in one go -----
+    // The basket is forgotten after 3 hours, so something picked yesterday is never taken by accident.
+    let basket = (() => {
+      if (Date.now() - lsGet('sgf_basket_t', 0) > 3 * 3600 * 1000) { lsSet('sgf_basket', []); return []; }
+      return lsGet('sgf_basket', []);
+    })();
+    let basketBack = () => { location.href = location.pathname + location.search; };
+    const saveBasket = () => { lsSet('sgf_basket', basket); lsSet('sgf_basket_t', Date.now()); renderBasketBar(); };
+    const stepOf = u => (isDec(u) ? 0.5 : 1);
+
+    function renderBasketBar() {
+      let bar = document.getElementById('basketBar');
+      if (!bar) { bar = h('div', { id: 'basketBar' }); document.body.append(bar); }
+      bar.innerHTML = '';
+      const open = !!document.querySelector('#basketPanel');
+      const show = basket.length > 0 && !open;
+      bar.style.display = show ? 'block' : 'none';
+      document.body.classList.toggle('hasBasket', show);
+      if (show) bar.append(button('Kukunin: ' + basket.length + ' gamit  \u2192  Tingnan', 'main', () => showBasket(basketBack)));
+    }
+
+    function basketSet(it, qty) {
+      const i = basket.findIndex(b => b.id === it.id);
+      const lowest = isDec(it.unit) ? 0.01 : 1;
+      if (!(qty >= lowest)) { if (i >= 0) basket.splice(i, 1); }
+      else if (i >= 0) basket[i].qty = round2(Math.min(it.qty, qty));
+      else basket.push({ id: it.id, name: it.name, unit: it.unit || 'pcs', qty: round2(Math.min(it.qty, qty)), max: it.qty });
+      saveBasket();
+    }
+
+    // Shopping-style control for a consumable: "+ Kunin", then [-] 2 [+]. Staff can only take, never add stock.
+    function cartCtl(it, onChange) {
+      const wrap = h('div', { className: 'cart' });
+      const draw = () => {
+        wrap.innerHTML = '';
+        const line = basket.find(b => b.id === it.id);
+        const row = wrap.closest ? wrap.closest('.item') : null;
+        if (row) row.classList.toggle('picked', !!line);
+        if (!(it.qty > 0)) { wrap.append(h('span', { className: 'muted', textContent: 'Ubos na' })); return; }
+        if (!line) {
+          wrap.append(h('button', { className: 'add', type: 'button', textContent: '+ Kunin', onclick: () => { basketSet(it, isDec(it.unit) ? Math.min(1, it.qty) : 1); draw(); } }));
+          return;
+        }
+        const st = stepOf(it.unit);
+        wrap.append(
+          h('button', { className: 'mi', type: 'button', 'aria-label': 'Bawasan ' + it.name, textContent: '\u2212', onclick: () => { basketSet(it, round2(line.qty - st)); draw(); } }),
+          h('div', { className: 'n' }, String(line.qty), h('small', { textContent: it.unit || 'pcs' })),
+          h('button', { className: 'pl', type: 'button', 'aria-label': 'Dagdagan ang kukunin na ' + it.name, textContent: '+', disabled: line.qty >= it.qty, onclick: () => { basketSet(it, round2(line.qty + st)); draw(); } }));
+      };
+      draw();
+      // the row highlight needs the element to be attached first
+      setTimeout(draw, 0);
+      return wrap;
+    }
+
+    // What this phone's owner takes most often (kept on the phone, never sent anywhere).
+    function bumpFreq(list) {
+      const f = lsGet('sgf_freq', {});
+      list.forEach(x => { const e = f[x.id] || { name: x.name, n: 0 }; e.name = x.name; e.n += 1; e.last = Date.now(); f[x.id] = e; });
+      const ids = Object.keys(f);
+      if (ids.length > 40) ids.sort((a, b) => f[a].last - f[b].last).slice(0, ids.length - 40).forEach(k => delete f[k]);
+      lsSet('sgf_freq', f);
+    }
+    const topFreq = n => { const f = lsGet('sgf_freq', {}); return Object.keys(f).sort((a, b) => f[b].n - f[a].n || f[b].last - f[a].last).slice(0, n).map(id => Object.assign({ id: id }, f[id])); };
+
+    async function showBasket(back) {
+      const names = await staffNames();
+      box.innerHTML = '';
+      const panel = h('div', { id: 'basketPanel' });
+      box.append(panel);
+      renderBasketBar();
+      panel.append(h('h2', { textContent: 'Mga kukunin mo' }), h('div', { className: 'muted', textContent: 'Tingnan ang dami, tapos kunin lahat nang sabay.' }));
+      if (!basket.length) {
+        panel.append(h('p', { className: 'muted', textContent: 'Wala ka pang pinipili.' }), button('Bumalik', 'small', () => { panel.remove(); renderBasketBar(); back(); }));
+        return;
+      }
+      const inputs = [];
+      basket.forEach((b, idx) => {
+        const dec = isDec(b.unit), lowest = dec ? 0.01 : 1;
+        const qty = h('input', { type: 'number', min: String(lowest), max: String(b.max), step: dec ? 'any' : '1', value: String(b.qty), inputMode: dec ? 'decimal' : 'numeric' });
+        const set = v => { b.qty = round2(Math.min(b.max, Math.max(lowest, v))); qty.value = String(b.qty); lsSet('sgf_basket', basket); };
+        qty.addEventListener('change', () => set(parseFloat(qty.value) || lowest));
+        inputs.push({ b: b, qty: qty });
+        panel.append(h('div', { className: 'brow' },
+          h('div', { className: 'nm' }, b.name, h('div', { className: 'muted', textContent: 'Natitira: ' + fmt(b.max, b.unit) })),
+          h('div', { className: 'stepper' }, button('-', '', () => set((parseFloat(qty.value) || 0) - stepOf(b.unit))), qty, button('+', '', () => set((parseFloat(qty.value) || 0) + stepOf(b.unit)))),
+          h('button', { className: 'x', type: 'button', 'aria-label': 'Alisin ' + b.name, textContent: '\u2715', onclick: () => { basket.splice(idx, 1); lsSet('sgf_basket', basket); showBasket(back); } })));
+      });
+      const who = namePicker(names, 'Pangalan mo (hindi kailangan)');
+      panel.append(who.el);
+      const go = button('Kunin lahat (' + basket.length + ')', 'main', async function () {
+        const lines = [];
+        for (const x of inputs) {
+          const q = parseFloat(x.qty.value), dec = isDec(x.b.unit);
+          const bad = !(q >= (dec ? 0.01 : 1)) || q > x.b.max || (!dec && Math.floor(q) !== q) || Math.abs(q * 100 - Math.round(q * 100)) > 1e-7;
+          if (bad) { errorLine(x.b.name + ': ang dami ay ' + (dec ? 'higit sa 0 hanggang ' : '1 hanggang ') + fmt(x.b.max, x.b.unit) + '.'); return; }
+          lines.push({ id: x.b.id, qty: q });
+        }
+        const name = who.value();
+        // A very large take (10+ and more than half the stock) needs a second tap, to catch typing mistakes.
+        const big = inputs.filter(x => { const q = parseFloat(x.qty.value); return (isDec(x.b.unit) ? q >= x.b.max : q >= 10) && q * 2 > x.b.max; });
+        if (big.length && !this.dataset.armed) {
+          this.dataset.armed = '1';
+          this.textContent = 'Sigurado? Malaki ang kukunin (' + big.map(x => x.b.name).join(', ') + '). Pindutin ulit.';
+          return;
+        }
+        this.disabled = true; this.textContent = 'Sandali lang...';
+        try {
+          const r = await callServer('takeMany', lines, name);
+          if (r && r.queued) { basket = []; lsSet('sgf_basket', basket); renderBasketBar(); queuedScreen(); return; }
+          if (!r.ok) { this.disabled = false; this.textContent = 'Kunin lahat (' + basket.length + ')'; errorLine(tl(r.msg)); return; }
+          if (name) store.set('tt_name', name);
+          bumpFreq(r.taken);
+          basket = []; lsSet('sgf_basket', basket);
+          const low = r.taken.filter(t => t.low).map(t => t.name);
+          doneScreen('Kinuha mo ang ' + r.taken.length + ' gamit',
+            r.taken.map(t => fmt(t.taken, t.unit) + ' ng ' + t.name).join(', ') + (low.length ? '. Paubos na: ' + low.join(', ') : ''),
+            () => callServer('undoTakeMany', r.taken.map(t => ({ id: t.id, qty: t.taken }))), m => { renderBasketBar(); back(m); });
+          renderBasketBar();
+        } catch (e) { this.disabled = false; this.textContent = 'Kunin lahat (' + basket.length + ')'; errorLine(tl(e.message || e)); }
+      });
+      panel.append(go,
+        button('Pumili pa ng iba', 'small', () => { panel.remove(); renderBasketBar(); back(); }),
+        button('Alisin lahat', 'small', () => { basket = []; lsSet('sgf_basket', basket); panel.remove(); renderBasketBar(); back(); }));
+    }
+
+    function itemBadge(it) {
+      if (it.type === 'Consumable' && it.min > 0 && it.qty <= it.min) return h('span', { className: 'badge low', textContent: 'Paubos na' });
+      if (it.type === 'Consumable' && it.flagged) return h('span', { className: 'badge low', textContent: 'Naipaalam na: paubos na' });
+      return '';
+    }
+
+    // "Paubos na": staff tell the admin a consumable is nearly gone, even if the system still shows stock.
+    function lowButton(it, back) {
+      if (it.type !== 'Consumable' || it.flagged || (it.min > 0 && it.qty <= it.min)) return '';
+      return h('button', { className: 'linkbtn', type: 'button', textContent: 'Paubos na ba?', onclick: function () {
+        if (!this.dataset.armed) {
+          this.dataset.armed = '1'; this.classList.add('arm'); this.textContent = 'Ipaalam sa admin? Pindutin ulit';
+          setTimeout(() => { if (this.isConnected) { delete this.dataset.armed; this.classList.remove('arm'); this.textContent = 'Paubos na ba?'; } }, 4000);
+          return;
+        }
+        const who = store.get('tt_name') || '';
+        run(this, 'reportLow', [it.id, who], r => back(r.already ? 'Naipaalam na ito sa admin.' : 'Naipaalam na sa admin. Salamat!'));
+      } });
+    }
+
+    // ----- Location (rack / bodega) -----
+    async function showLocation(raw, msg) {
+      const [r, names] = await Promise.all([callServer('getLocation', raw), staffNames()]);
+      box.innerHTML = '';
+      if (!r.found) { box.textContent = 'Hindi nahanap ang lokasyon.'; return; }
+      about = 'Lokasyon: ' + r.name + ' (' + r.id + ')';
+      basketBack = m => showLocation(raw, m);
+      box.append(h('h2', { textContent: r.name }), h('div', { className: 'muted', textContent: r.id }));
+
+      // Search box for crowded racks/drawers: hides the rows that do not match.
+      const rows = [];
+      const none = h('p', { className: 'muted', textContent: 'Walang tugma. Subukan ang ibang salita.', style: 'display:none' });
+      if (r.items.length + r.tools.length >= 5) {
+        const f = h('input', { type: 'search', placeholder: 'Hanapin dito (pangalan ng gamit)', autocomplete: 'off', enterKeyHint: 'search' });
+        f.setAttribute('aria-label', 'Hanapin ang gamit dito');
+        f.addEventListener('input', () => {
+          const words = f.value.toLowerCase().split(/\s+/).filter(Boolean);
+          let shown = 0;
+          rows.forEach(x => { const ok = words.every(w => x.q.includes(w)); x.el.style.display = ok ? '' : 'none'; if (ok) shown++; });
+          none.style.display = shown ? 'none' : '';
+        });
+        box.append(f, none);
+      }
+      box.append(h('h3', { textContent: 'Mga gamit (' + r.items.length + ')' }));
+      if (!r.items.length) box.append(h('p', { className: 'muted', textContent: 'Walang nakalagay dito.' }));
+      r.items.forEach(it => {
+        const row = h('div', { className: 'item' },
+          h('div', { className: 'nm' }, it.name, h('div', { className: 'muted', textContent: 'Dami: ' + fmt(it.qty, it.unit) + (it.category ? ' \u00B7 ' + it.category : '') }), itemBadge(it), lowButton(it, m => showLocation(raw, m))));
+        if (it.type === 'Consumable') row.append(cartCtl(it));
+        rows.push({ el: row, q: it.name.toLowerCase() });
+        box.append(row);
+      });
+
+      if (r.tools.length) {
+        box.append(h('h3', { textContent: 'Mga tool (' + r.tools.length + ')' }));
+        r.tools.forEach(t => {
+          const st = t.broken ? 'May sira' : t.status === 'Borrowed' ? 'Hawak ni ' + t.borrower : 'Available';
+          const trow = h('div', { className: 'item' },
+            h('div', { className: 'nm' }, t.name, h('div', { className: 'muted', textContent: st })),
+            h('a', { className: 'btn', style: 'width:auto;margin:0;padding:12px 16px', href: 'view.html?id=' + encodeURIComponent(t.id), textContent: 'Buksan' }));
+          rows.push({ el: trow, q: t.name.toLowerCase() });
+          box.append(trow);
+        });
+      }
+      note(msg);
+    }
+
+    // ----- Single item QR -----
+    async function showItem(id, msg) {
+      const [it, names] = await Promise.all([callServer('getItem', id), staffNames()]);
+      box.innerHTML = '';
+      if (!it.found) { box.textContent = 'Hindi nahanap ang item na ito.'; return; }
+      about = 'Item: ' + it.name + ' (' + it.id + ')';
+      basketBack = m => showItem(id, m);
+      box.append(h('h2', { textContent: it.name }), h('div', { className: 'muted', textContent: it.id }),
+        h('p', { textContent: 'Dami: ' + fmt(it.qty, it.unit) + (it.category ? ' \u00B7 ' + it.category : '') }), itemBadge(it),
+        h('p', {}, 'Nasa: ', locLink(it.location, it.locationId)));
+      if (it.type === 'Consumable') box.append(h('div', { className: 'item' },
+        h('div', { className: 'nm' }, h('div', { className: 'muted', textContent: 'Kunin ito:' }), lowButton(it, m => showItem(id, m))), cartCtl(it)));
+      note(msg);
+    }
+
+    // ----- Search -----
+    async function initSearch() {
+      about = 'Search page';
+      const d = await callServer('getStock');
+      box.innerHTML = '';
+      box.append(h('h2', { textContent: 'Hanapin ang gamit' }));
+      basketBack = () => initSearch();
+      const q = h('input', { placeholder: 'I-type ang pangalan...', autocomplete: 'off' });
+      const cats = Array.from(new Set(d.items.concat(d.tools).map(x => x.category).filter(Boolean))).sort();
+      let cat = '';
+      const catBox = h('div', { className: 'chips' });
+      const drawCats = () => {
+        catBox.innerHTML = '';
+        if (!cats.length) return;
+        [''].concat(cats).forEach(c => catBox.append(h('button', { type: 'button', className: 'chip' + (cat === c ? ' sel' : ''), textContent: c || 'Lahat', onclick: () => { cat = c; drawCats(); render(); } })));
+      };
+      const freqBox = h('div');
+      const out = h('div');
+      box.append(q, catBox, freqBox, out);
+      // The things this phone's owner takes most often, one tap away.
+      const mine = topFreq(5).map(f => d.items.find(i => i.id === f.id)).filter(i => i && i.type === 'Consumable' && i.qty > 0);
+      if (mine.length) {
+        freqBox.append(h('h3', { textContent: 'Madalas mong kunin' }));
+        mine.forEach(i => freqBox.append(h('div', { className: 'item' },
+          h('div', { className: 'nm' }, h('strong', { textContent: i.name }), h('div', { className: 'muted' }, locLink(i.location, i.locationId), ' - Dami: ' + fmt(i.qty, i.unit))),
+          cartCtl(i))));
+      }
+      const render = () => {
+        out.innerHTML = '';
+        const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+        freqBox.style.display = words.length || cat ? 'none' : '';
+        if (!words.length && !cat) {
+          out.append(h('p', { className: 'muted', textContent: d.items.length + ' items at ' + d.tools.length + ' tools. Mag-type para hanapin kung nasaan.' }));
+          return;
+        }
+        const hit = s => words.every(w => s.includes(w));
+        const inCat = x => !cat || x.category === cat;
+        const rows = [];
+        d.items.forEach(x => { if (inCat(x) && hit((x.name + ' ' + x.location + ' ' + x.id + ' ' + (x.category || '')).toLowerCase())) rows.push({ t: 'item', x: x }); });
+        d.tools.forEach(x => { if (inCat(x) && hit((x.name + ' ' + x.location + ' ' + x.id + ' ' + (x.category || '')).toLowerCase())) rows.push({ t: 'tool', x: x }); });
+        if (!rows.length) { out.append(h('p', { className: 'muted', textContent: 'Walang nahanap.' })); return; }
+        rows.slice(0, 50).forEach(r => {
+          const x = r.x;
+          const cat2 = x.category ? ' \u00B7 ' + x.category : '';
+          const tail = cat2 + (r.t === 'item' ? ' - Dami: ' + fmt(x.qty, x.unit) : ' - ' + (x.broken ? 'may sira' : x.status === 'Borrowed' ? 'hawak ni ' + x.borrower : 'available'));
+          out.append(h('div', { className: 'item' },
+            h('div', { className: 'nm' }, h('strong', { textContent: x.name }),
+              h('div', { className: 'muted' }, locLink(x.location, x.locationId), tail))));
+        });
+        if (rows.length > 50) out.append(h('p', { className: 'muted', textContent: 'Unang 50 lang ang pinapakita. Dagdagan ang tinype.' }));
+      };
+      q.addEventListener('input', render);
+      drawCats();
+      render();
+    }
+
+    // ----- "May problema?" footer and the Ipaalam sa admin form -----
+    let installEvt = null;
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderFoot(); });
+    window.addEventListener('appinstalled', () => { installEvt = null; renderFoot(); });
+
+    function renderFoot() {
+      const f = document.getElementById('foot');
+      f.innerHTML = '';
+      f.append(button('May problema? Ipaalam sa admin', 'small', openReport));
+      f.append(h('div', { textContent: CONTACT ? 'O tawagan si ' + CONTACT : '' }));
+      if (!standalone) {
+        if (installEvt) {
+          f.append(button('Ilagay sa home screen', 'small', async () => { installEvt.prompt(); try { await installEvt.userChoice; } catch (_) {} installEvt = null; renderFoot(); }));
+        } else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+          f.append(h('div', { className: 'install', textContent: 'Para bumukas kahit walang signal: i-tap ang Share, tapos "Add to Home Screen".' }));
+        }
+      }
+    }
+
+    // ----- "Ipaalam sa admin" form -----
+    async function openReport() {
+      const names = await staffNames();
+      box.innerHTML = '';
+      box.append(h('h2', { textContent: 'Ipaalam sa admin' }),
+        h('div', { className: 'muted', textContent: about ? 'Tungkol sa: ' + about : '' }));
+      const msg = h('textarea', { placeholder: 'Ano ang problema? (halimbawa: sira ang tool, mali ang dami, may nawawala)', maxLength: 500 });
+      const who = namePicker(names, 'Pangalan mo');
+      box.append(msg, who.el);
+      box.append(button('Ipadala', 'main', function () {
+        if (!msg.value.trim()) { errorLine('Isulat muna kung ano ang problema.'); return; }
+        const name = who.value();
+        run(this, 'reportProblem', [msg.value.trim(), name, about], () => {
+          if (name) store.set('tt_name', name);
+          box.innerHTML = '';
+          box.append(h('div', { className: 'done' },
+            h('div', { className: 'tick', textContent: '\u2714' }),
+            h('div', { className: 'big', textContent: 'Naipadala na' }),
+            h('div', { className: 'muted', textContent: 'Salamat! Makikita ito ng admin.' })),
+            button('Bumalik', 'small', () => location.reload()));
+        });
+      }));
+      box.append(button('Bumalik', 'small', () => location.reload()));
+    }
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    window.addEventListener('online', () => flushQueue());
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flushQueue(); });
+
+    async function init() {
+      renderFoot();
+      renderNet();
+      flushQueue();
+      if (!GAS_URL || GAS_URL.includes('PASTE_YOUR')) {
+        box.textContent = 'Hindi pa naka-set ang backend URL sa config.js.';
+        return;
+      }
+      try {
+        if (params.get('loc')) await showLocation(params.get('loc'));
+        else if (params.get('item')) await showItem(params.get('item'));
+        else if (params.has('search')) await initSearch();
+        else if (params.get('id')) await showTool(params.get('id'));
+        else box.textContent = 'Mag-scan ng QR code ng tool, lokasyon o item.';
+        refreshSnap();
+      } catch (err) {
+        box.textContent = tl(err.message || err);
+        renderFoot();
+      }
+    }
+
+    init();
+  </script>
 </body>
 </html>
