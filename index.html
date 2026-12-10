@@ -1413,16 +1413,14 @@
       const d = stockCache.data;
       catChips($('qCats'), 'search', renderSearch);
       const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-      if (!words.length && !CAT.search) {
-        out.append(h('p', { className: 'muted', textContent: d.items.length + ' items and ' + d.tools.length + ' tools. Start typing to find where something is.' }));
-        return;
-      }
+      if (!words.length && !CAT.search) out.append(h('p', { className: 'muted', textContent: d.items.length + ' items and ' + d.tools.length + ' tools. Type to narrow down, or scroll the list.' }));
       const hit = s => words.every(w => s.includes(w));
       const inCat = x => !CAT.search || x.category === CAT.search;
       const rows = [];
       d.items.forEach(it => { if (inCat(it) && hit((it.name + ' ' + it.location + ' ' + it.id + ' ' + (it.category || '')).toLowerCase())) rows.push({ type: 'item', x: it }); });
       d.tools.forEach(t => { if (inCat(t) && hit((t.name + ' ' + t.location + ' ' + t.id + ' ' + (t.category || '')).toLowerCase())) rows.push({ type: 'tool', x: t }); });
       if (!rows.length) { out.append(h('p', { className: 'muted', textContent: 'No match.' })); return; }
+      if (!words.length) rows.sort((a, b) => a.x.name.toLowerCase() < b.x.name.toLowerCase() ? -1 : 1);
       rows.slice(0, 50).forEach(r => {
         const x = r.x;
         const sub = r.type === 'item'
