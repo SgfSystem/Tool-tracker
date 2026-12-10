@@ -354,6 +354,7 @@
       <div id="webviewWarn" class="warn" style="display:none">
         <strong>This in-app browser may block the camera.</strong> Tap the <strong>&#8942;</strong> menu at the top right and choose <strong>Open in Chrome</strong>.
       </div>
+      <div id="buildBanner" style="display:none"></div>
       <div id="repBanner" style="display:none"></div>
 
       <!-- ===== HOME ===== -->
@@ -1462,6 +1463,7 @@
       callServer('getHome').then(hm => {
         stockCache = { t: Date.now(), data: hm.stock };
         showReportBanner(hm.reports);
+        showBuildBanner(hm.build);
         say('');
         renderHome(hm.stock, hm.locations, hm.recent || []);
       }).catch(err => {
@@ -1863,6 +1865,16 @@
     }
 
     // ----- Problem reports from staff -----
+    // Warns when the Apps Script deployment is older than this page (new version not deployed yet).
+    const APP_BUILD = 6;
+    function showBuildBanner(serverBuild) {
+      const box = $('buildBanner');
+      box.innerHTML = '';
+      if (Number(serverBuild) >= APP_BUILD) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      box.append(h('div', { className: 'warn', style: 'margin:0 0 12px', textContent: 'Luma pa ang Code.gs na naka-deploy sa Apps Script (kaya wala pang Category at ibang bago). I-paste ang bagong Code.gs, tapos Deploy > Manage deployments > pencil > New version > Deploy.' }));
+    }
+
     function showReportBanner(list) {
       const n = list.filter(r => r.status !== 'Done').length;
       const box = $('repBanner');
