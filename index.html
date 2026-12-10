@@ -113,7 +113,8 @@
     .quick button:first-child .ic { color: var(--yellow); }
     .quick .ic { width: 26px; height: 26px; }
     .tiles { display: grid; gap: 16px; }
-    .tiles > .card { margin: 0; }
+    .tiles > .card, .stack > .card { margin: 0; }
+    .stack { display: grid; gap: 16px; align-content: start; }
     .tools-card { background: var(--yellow); }
     .tools-card h3 { font-size: 17px; }
     .big-n { font-size: 64px; font-weight: 800; line-height: .95; letter-spacing: -.03em; margin: 12px 0 4px; }
@@ -443,8 +444,8 @@
               <div id="uRes"></div>
             </section>
             <section>
-              <h3>Sino ang kumuha</h3>
-              <p class="muted">Kung sino ang kumuha ng ano, at ilang tools ang hiniram.</p>
+              <h3>Who took what</h3>
+              <p class="muted">Who took which items, and how many tools they borrowed.</p>
               <div class="row">
                 <select id="pDays" aria-label="Period" style="width:auto;margin:0">
                   <option value="7">Last 7 days</option>
@@ -456,8 +457,8 @@
               <div id="pRes"></div>
             </section>
             <section>
-              <h3>Hindi na gumagalaw (90 araw)</h3>
-              <p class="muted">Consumables na may stock pa pero walang kumuha sa loob ng 90 araw. Baka sobra ang bili o hindi na kailangan.</p>
+              <h3>Dead stock (90 days)</h3>
+              <p class="muted">Consumables still in stock that nobody has taken in 90 days. Maybe over-bought or no longer needed.</p>
               <button class="primary" onclick="loadDead()">Show list</button>
               <div id="dRes"></div>
             </section>
@@ -502,7 +503,7 @@
           </div>
           <section>
             <h3>Print labels</h3>
-            <p class="muted">Tick the labels you want, then press Print. Only the ticked ones are printed. Walang label ang mga consumable: kinukuha ang mga ito sa QR ng lokasyon.</p>
+            <p class="muted">Tick the labels you want, then press Print. Only the ticked ones are printed. Consumables have no label: staff take them from the location QR.</p>
             <div id="labelTarget" class="flagbar"></div>
             <div class="row" id="pkChips">
               <button class="chip" data-k="all">All</button>
@@ -652,7 +653,7 @@
     const LOCK_TEXT = {
       AUTH: 'Mali ang PIN. Subukan ulit.',
       LOCKED: 'Masyadong maraming maling subok. Maghintay ng 10 minuto, tapos subukan ulit.',
-      NOPIN: 'Wala pang PIN na naka-set. Sa Apps Script: Project Settings > Script properties > Add script property > pangalan ADMIN_PIN, at ang PIN mo ang value. Tapos i-refresh ito.'
+      NOPIN: 'No PIN is set yet. In Apps Script: Project Settings > Script properties > Add script property > name ADMIN_PIN, value = your PIN. Then refresh this page.'
     };
 
     function showLock(msg) {
@@ -717,7 +718,7 @@
         PIN = '';
         $('lockGo').disabled = false;
         $('lockPin').value = '';
-        $('lockErr').textContent = err.code ? LOCK_TEXT[err.code] : 'Hindi maabot ang server. Check ang internet at subukan ulit.';
+        $('lockErr').textContent = err.code ? LOCK_TEXT[err.code] : 'Cannot reach the server. Check your internet and try again.';
         const bx = document.querySelector('#lock .box'); bx.classList.remove('shake'); void bx.offsetWidth; bx.classList.add('shake');
       }
       return false;
@@ -768,14 +769,14 @@
             res = await callServer('addTool', j.args[0], j.args[1]);
             if (res.ok) {
               const sl = await callServer('setLocation', res.id, j.args[2]);
-              res = { ok: true, msg: 'Tool ' + res.name + ' (' + res.id + ') added' + (sl.ok ? '' : ', pero hindi nalagay ang location') + '. I-print ang QR label.' };
+              res = { ok: true, msg: 'Tool ' + res.name + ' (' + res.id + ') added' + (sl.ok ? '' : ', but the location was not set') + '. Print its QR label.' };
             }
           } else res = await callServer('addItem', ...j.args);
           j.line.textContent = (res.ok ? '\u2713 ' : '\u2717 ') + (res.ok ? res.msg : j.name + ': ' + res.msg);
           j.line.className = res.ok ? 'ok' : 'bad';
           if (res.ok) { stockCache = null; }
         } catch (e) {
-          j.line.textContent = '\u2717 ' + j.name + ': hindi na-save (check ang internet). I-type ulit.';
+          j.line.textContent = '\u2717 ' + j.name + ': not saved (check your internet). Please enter it again.';
           j.line.className = 'bad';
         }
         if (!ADDQ.list.length) { loadLocs(); }
@@ -829,7 +830,7 @@
     function unitSelect(value) {
       const s = h('select', { className: 'size-pick', title: 'Unit' });
       s.setAttribute('aria-label', 'Unit');
-      UNITS.forEach(u => s.append(h('option', { value: u, textContent: u === 'pcs' ? 'pcs (piraso)' : u === 'kg' ? 'kg (timbang)' : u })));
+      UNITS.forEach(u => s.append(h('option', { value: u, textContent: u === 'pcs' ? 'pcs (pieces)' : u === 'kg' ? 'kg (weight)' : u })));
       const want = UNITS.includes(value) ? value : 'pcs';
       Array.from(s.options).forEach(o => { o.selected = o.value === want; });
       return s;
@@ -932,14 +933,14 @@
       const drawTitle = () => {
         title.innerHTML = '';
         title.append(h('h3', { textContent: t.name + ' (' + t.id + ')' }));
-        if (t.broken) title.querySelector('h3').append(h('span', { className: 'badge-bad', textContent: 'May sira' }));
+        if (t.broken) title.querySelector('h3').append(h('span', { className: 'badge-bad', textContent: 'Broken' }));
       };
       drawTitle();
       card.append(title);
       if (t.broken) {
         card.append(h('div', { className: 'flagbar bad' },
-          h('div', { textContent: 'Hindi puwedeng hiramin hangga\'t may sira.' + (t.note ? ' ' + t.note : '') }),
-          h('button', { className: 'primary', textContent: 'Naayos na', onclick: () => act('setCondition', [t.id, 'ok'], r => lookup(t.id, r.msg, true)) })));
+          h('div', { textContent: 'Cannot be borrowed while broken.' + (t.note ? ' ' + t.note : '') }),
+          h('button', { className: 'primary', textContent: 'Mark as fixed', onclick: () => act('setCondition', [t.id, 'ok'], r => lookup(t.id, r.msg, true)) })));
       }
 
       if (!t.location) {
@@ -964,11 +965,11 @@
         card.append(h('p', { textContent: 'Borrowed by ' + t.borrower + '. Scan the location QR where it is being returned, or type the location.' }));
         const loc = locInput('Location', t.location);
         const bad = h('input', { type: 'checkbox', id: 'retBad' });
-        const note = h('input', { placeholder: 'Ano ang sira? (optional)' });
+        const note = h('input', { placeholder: 'What is broken? (optional)' });
         card.append(
           h('button', { className: 'primary', textContent: 'Scan location QR to return', onclick: () => armRack('return', t.id) }),
           loc,
-          h('label', { className: 'muted', style: 'display:block;margin:6px 0' }, bad, ' May sira ang tool'),
+          h('label', { className: 'muted', style: 'display:block;margin:6px 0' }, bad, ' Tool is broken'),
           note,
           h('button', {
             textContent: 'Return',
@@ -981,8 +982,8 @@
         const c = window.prompt('Category (hal. Electrical, Plumbing). Iwanang blangko para alisin.', t.category || '');
         if (c !== null) act('setCategory', [t.id, c], r => lookup(t.id, r.msg, true));
       } }));
-      if (!t.broken) bar.append(h('button', { textContent: 'Mark as sira', onclick: () => {
-        const why = window.prompt('Ano ang sira? (optional)', '');
+      if (!t.broken) bar.append(h('button', { textContent: 'Mark as broken', onclick: () => {
+        const why = window.prompt('What is broken? (optional)', '');
         if (why !== null) act('setCondition', [t.id, 'sira', why], r => lookup(t.id, r.msg, true));
       } }));
       bar.append(
@@ -1025,7 +1026,7 @@
         h('h3', { textContent: it.name + ' (' + it.id + ')' }),
         h('p', { textContent: 'Stored at: ' + (it.location || 'no location') + ' | ' + it.type + (it.category ? ' | ' + it.category : '') + (it.type === 'Consumable' && it.min ? ' (min ' + qtyText(it.min, it.unit) + ')' : '') }));
       if (it.flagged) card.append(h('div', { className: 'flagbar' },
-        h('div', { textContent: 'Sabi ni ' + (it.flagBy || 'staff') + ': paubos na.' }),
+        h('div', { textContent: (it.flagBy || 'Staff') + ' says: running out.' }),
         h('button', { textContent: 'Clear mark', onclick: () => act('clearFlag', [it.id], res => lookupItem(it.id, res.msg, true)) })));
       const q = h('div', { className: 'row' });
       q.append(...qtyEditor(it.id, it.qty, res => lookupItem(it.id, res.msg, true), it.unit));
@@ -1067,9 +1068,9 @@
 
     function typeSelect(value, withTool) {
       const s = h('select', { className: 'type' });
-      if (withTool) s.append(h('option', { value: 'Tool', textContent: 'Tool (hinihiram at isinasauli, may QR)' }));
-      s.append(h('option', { value: 'Item', textContent: 'Item (nakatago lang sa lugar, hindi hinihiram)' }),
-               h('option', { value: 'Consumable', textContent: 'Consumable (nauubos)' }));
+      if (withTool) s.append(h('option', { value: 'Tool', textContent: 'Tool (borrowed and returned, has a QR)' }));
+      s.append(h('option', { value: 'Item', textContent: 'Item (stays in its place, not borrowed)' }),
+               h('option', { value: 'Consumable', textContent: 'Consumable (used up)' }));
       s.value = value === 'Consumable' ? 'Consumable' : (withTool && value === 'Tool' ? 'Tool' : 'Item');
       return s;
     }
@@ -1080,10 +1081,10 @@
       const draw = () => {
         row.innerHTML = '';
         row.append(
-          h('span', { className: 'nm', textContent: it.name + (it.type === 'Consumable' ? ' (consumable)' : '') + (it.flagged ? ' - paubos na raw' : '') }),
+          h('span', { className: 'nm', textContent: it.name + (it.type === 'Consumable' ? ' (consumable)' : '') + (it.flagged ? ' - marked as running out' : '') }),
           ...qtyEditor(it.id, it.qty, saved, it.unit),
           h('button', { textContent: 'Edit', onclick: edit }),
-          it.type === 'Consumable' ? '' : confirmButton('Gawing tool', 'Tap ulit', () => act('itemToTools', [it.id], saved)),
+          it.type === 'Consumable' ? '' : confirmButton('Make tool', 'Tap again', () => act('itemToTools', [it.id], saved)),
           it.type === 'Consumable' ? '' : h('button', { textContent: 'Label', onclick: () => { makeItemLabel(it.id, it.name, it.type); say('Label added at the bottom of the page.', true); } }),
           confirmButton('Remove', 'Tap again', () => act('deleteItem', [it.id], saved)));
       };
@@ -1156,7 +1157,7 @@
       card.append(itemsBox);
 
       card.append(h('h4', { textContent: 'Add an item here' }));
-      const nm = h('input', { placeholder: 'Item name (may lalabas na suggestion pag meron na)', autocomplete: 'off' });
+      const nm = h('input', { placeholder: 'Item name (suggestions appear for names that already exist)', autocomplete: 'off' });
       nm.setAttribute('list', 'itemNames');
       const names = h('datalist', { id: 'itemNames' });
       const q = qtyInput('pcs', { placeholder: 'Quantity (default 1)' });
@@ -1166,7 +1167,7 @@
       const cat = catInput('');
       bindUnit(un, q, mn);
       const qRow = h('div', { className: 'row' }, q, un);
-      const mnNote = h('div', { className: 'muted', textContent: 'Tool: isang piraso bawat add. Mag-print ng QR label pagkatapos.' });
+      const mnNote = h('div', { className: 'muted', textContent: 'Tool: one piece per add. Print its QR label afterwards.' });
       const syncType = () => { const t = tp.value === 'Tool'; qRow.style.display = t ? 'none' : ''; mn.style.display = tp.value === 'Consumable' ? '' : 'none'; mnNote.style.display = t ? '' : 'none'; };
       tp.addEventListener('change', syncType);
       syncType();
@@ -1193,7 +1194,7 @@
           if (!name) { say('Enter an item name.', false); nm.focus(); return; }
           const isTool = tp.value === 'Tool';
           const args = isTool ? [nm.value, cat.value, r.name] : [nm.value, q.value, r.id, tp.value, mn.value, un.value, cat.value];
-          const line = h('div', { className: 'muted', textContent: '... ' + name + (!isTool && q.value ? ' x' + q.value : '') + ' (nagse-save)' });
+          const line = h('div', { className: 'muted', textContent: '... ' + name + (!isTool && q.value ? ' x' + q.value : '') + ' (saving)' });
           addLog.prepend(line);
           say('');
           nm.value = ''; q.value = ''; mn.value = '';
@@ -1444,8 +1445,8 @@
       rows.slice(0, 50).forEach(r => {
         const x = r.x;
         const sub = r.type === 'item'
-          ? (x.location || 'no location') + ' - ' + qtyText(x.qty, x.unit) + (x.category ? ' - ' + x.category : '') + (x.flagged ? ' - paubos na raw' : '')
-          : (x.location || 'no location') + (x.category ? ' - ' + x.category : '') + ' - ' + (x.broken ? 'MAY SIRA' : x.status === 'Borrowed' ? 'borrowed by ' + x.borrower : 'available');
+          ? (x.location || 'no location') + ' - ' + qtyText(x.qty, x.unit) + (x.category ? ' - ' + x.category : '') + (x.flagged ? ' - marked as running out' : '')
+          : (x.location || 'no location') + (x.category ? ' - ' + x.category : '') + ' - ' + (x.broken ? 'BROKEN' : x.status === 'Borrowed' ? 'borrowed by ' + x.borrower : 'available');
         out.append(h('div', { className: 'res row' },
           h('div', { className: 'nm' },
             h('div', { className: 't', textContent: x.name + (r.type === 'tool' ? ' (' + x.id + ')' : '') }),
@@ -1581,15 +1582,15 @@
         h('div', { className: 'nm' }, h('b', { textContent: i.name }), h('span', { className: 'muted', textContent: i.location || 'no location' })),
         h('span', { className: 'pill' + (i.qty === 0 ? ' red' : ''), textContent: i.qty === 0 ? 'Out' : qtyText(i.qty, i.unit) + ' left (min ' + i.min + ')' }))));
       flaggedItems.forEach(i => night.append(h('div', { className: 'item-row' },
-        h('div', { className: 'nm' }, h('b', { textContent: i.name }), h('span', { className: 'muted', textContent: (i.location || 'no location') + ' - sabi ni ' + (i.flagBy || 'staff') })),
-        h('span', { className: 'pill red', textContent: 'Paubos na raw' }))));
+        h('div', { className: 'nm' }, h('b', { textContent: i.name }), h('span', { className: 'muted', textContent: (i.location || 'no location') + ' - reported by ' + (i.flagBy || 'staff') })),
+        h('span', { className: 'pill red', textContent: 'Marked as running out' }))));
       night.append(h('button', { textContent: 'Open stock', onclick: () => showTab('stock') }));
       tiles.append(night);
 
       if (brokenTools.length) {
-        const bk = h('div', { className: 'card span2' }, h('h3', { textContent: 'Tool na may sira' }));
+        const bk = h('div', { className: 'card span2' }, h('h3', { textContent: 'Broken tools' }));
         brokenTools.forEach(t => bk.append(h('div', { className: 'res row' },
-          h('div', { className: 'nm' }, h('div', { className: 't', textContent: t.name }), h('div', { className: 'muted', textContent: t.note || 'May sira' })),
+          h('div', { className: 'nm' }, h('div', { className: 't', textContent: t.name }), h('div', { className: 'muted', textContent: t.note || 'Broken' })),
           h('button', { textContent: 'Open', onclick: () => lookup(t.id) }))));
         tiles.append(bk);
       }
@@ -1602,43 +1603,52 @@
         h('button', { textContent: 'Open', onclick: () => lookup(t.id) }))));
       tiles.append(people);
 
-      // Categories
-      const catCount = {};
-      d.items.concat(tools).forEach(x => { if (x.category) catCount[x.category] = (catCount[x.category] || 0) + 1; });
+      // Categories (same name with different case/spacing is counted together)
+      const catCount = {}, catLabel = {}, catForms = {};
+      const catKey = c => String(c).toLowerCase().replace(/\s+/g, '');
+      d.items.concat(tools).forEach(x => {
+        if (!x.category) return;
+        const k = catKey(x.category);
+        catCount[k] = (catCount[k] || 0) + 1;
+        (catForms[k] = catForms[k] || {})[x.category] = (catForms[k][x.category] || 0) + 1;
+      });
+      Object.keys(catForms).forEach(k => { catLabel[k] = Object.keys(catForms[k]).sort((a, b) => catForms[k][b] - catForms[k][a])[0]; });
       const catKeys = Object.keys(catCount).sort((a, b) => catCount[b] - catCount[a]);
+      const pair = h('div', { className: 'stack' });
       if (catKeys.length) {
-        const cc = h('div', { className: 'card span2' }, h('h3', { textContent: 'Mga category' }));
+        const cc = h('div', { className: 'card' }, h('h3', { textContent: 'Categories' }));
         const top = catCount[catKeys[0]];
         catKeys.slice(0, 8).forEach(k => cc.append(h('div', { className: 'catbar' },
-          h('span', { className: 'nmx', textContent: k }),
+          h('span', { className: 'nmx', textContent: catLabel[k] }),
           h('span', { className: 'trk' }, h('i', { style: 'width:' + Math.max(4, Math.round(100 * catCount[k] / top)) + '%' })),
           h('b', { textContent: String(catCount[k]) }))));
         const noCat = d.items.concat(tools).length - catKeys.reduce((n, k) => n + catCount[k], 0);
-        if (noCat > 0) cc.append(h('p', { className: 'muted', style: 'margin:8px 0 0', textContent: noCat + ' gamit ang wala pang category.' }));
+        if (noCat > 0) cc.append(h('p', { className: 'muted', style: 'margin:8px 0 0', textContent: noCat + ' items have no category yet.' }));
         tiles.append(cc);
-      }
+      } else pair.style.display = 'contents';
 
       // Insights (loaded after the dashboard is shown; hidden if the server is older)
       const goReport = id => { showTab('stock'); setTimeout(() => { const el = $(id); if (el && el.closest('section')) el.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); };
-      const who = h('div', { className: 'card span2' }, h('h3', { textContent: 'Pinakamaraming kumuha (30 araw)' }), h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Loading...' }));
-      const dead = h('div', { className: 'card span2' }, h('h3', { textContent: 'Hindi na gumagalaw (90 araw)' }), h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Loading...' }));
-      tiles.append(who, dead);
+      const who = h('div', { className: 'card' }, h('h3', { textContent: 'Top takers (30 days)' }), h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Loading...' }));
+      const dead = h('div', { className: 'card' }, h('h3', { textContent: 'Dead stock (90 days)' }), h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Loading...' }));
+      pair.append(who, dead);
+      tiles.append(pair);
       callServer('getPersonReport', 30).then(r => {
         who.querySelector('p').remove();
-        if (!r.rows.length) { who.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Wala pang kumuha sa nakaraang 30 araw.' })); return; }
+        if (!r.rows.length) { who.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Nobody has taken anything in the last 30 days.' })); return; }
         r.rows.slice(0, 3).forEach(x => who.append(h('div', { className: 'item-row' },
           h('div', { className: 'nm' }, h('b', { textContent: x.person }), h('div', { className: 'muted', textContent: x.items.slice(0, 3).map(i => i.name + ' ' + qtyText(i.qty, i.unit)).join(', ') })),
           h('span', { className: 'pill', textContent: (x.takes + x.borrows) + 'x' }))));
-        who.append(h('button', { textContent: 'Tingnan lahat', onclick: () => goReport('pRes') }));
+        who.append(h('button', { textContent: 'See all', onclick: () => goReport('pRes') }));
       }).catch(() => who.remove());
       callServer('getDeadStock', 90).then(r => {
         dead.querySelector('p').remove();
-        if (!r.rows.length) { dead.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: r.covered ? 'Wala. Lahat ng consumables ay may gumagamit.' : 'Kasisimula pa lang ng talaan, hindi pa mahuhusgahan.' })); return; }
-        dead.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: r.rows.length + ' consumable ang walang kumuha sa loob ng 90 araw.' }));
+        if (!r.rows.length) { dead.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: r.covered ? 'None. Every consumable is being used.' : 'The log just started, so it is too early to tell.' })); return; }
+        dead.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: r.rows.length + ' consumables untouched for 90 days.' }));
         r.rows.slice(0, 3).forEach(x => dead.append(h('div', { className: 'item-row' },
           h('div', { className: 'nm' }, h('b', { textContent: x.name }), h('div', { className: 'muted', textContent: x.location || 'no location' })),
           h('span', { className: 'pill', textContent: qtyText(x.qty, x.unit) }))));
-        dead.append(h('button', { textContent: 'Tingnan lahat', onclick: () => goReport('dRes') }));
+        dead.append(h('button', { textContent: 'See all', onclick: () => goReport('dRes') }));
       }).catch(() => dead.remove());
 
       // Recent activity
@@ -1684,7 +1694,7 @@
       if (lows.length) {
         low.append(h('h4', { textContent: 'Low stock (' + lows.length + ')' }));
         lows.forEach(i => low.append(h('div', { className: 'low' },
-          h('strong', { textContent: i.name }), ' - ' + qtyText(i.qty, i.unit) + ' left (min ' + i.min + ') at ' + (i.location || 'no location') + (i.flagged ? ' - paubos na raw' : ''))));
+          h('strong', { textContent: i.name }), ' - ' + qtyText(i.qty, i.unit) + ' left (min ' + i.min + ') at ' + (i.location || 'no location') + (i.flagged ? ' - marked as running out' : ''))));
       }
       catChips($('sCats'), 'stock', renderStockTab, Array.from(new Set(all.map(i => i.category).filter(Boolean))).sort());
       if (CAT.stock && !all.some(i => i.category === CAT.stock)) CAT.stock = '';
@@ -1697,7 +1707,7 @@
         const top = h('div', { className: 'row' },
           h('div', { className: 'nm' },
             h('div', { className: 't', textContent: i.name }),
-            h('div', { className: 'muted', textContent: (i.location || 'no location') + ' - ' + qtyText(i.qty, i.unit) + (i.min ? ' (min ' + i.min + ')' : '') + (i.flagged ? ' - paubos na raw' : '') })),
+            h('div', { className: 'muted', textContent: (i.location || 'no location') + ' - ' + qtyText(i.qty, i.unit) + (i.min ? ' (min ' + i.min + ')' : '') + (i.flagged ? ' - marked as running out' : '') })),
           h('button', { textContent: 'Open', onclick: () => lookupItem(i.id) }));
         r.append(top, restockRow(i, res => loadStockTab(res.msg)));
         out.append(r);
@@ -1730,13 +1740,13 @@
       out.textContent = 'Loading...';
       callServer('getPersonReport', Number($('pDays').value)).then(r => {
         out.innerHTML = '';
-        if (!r.rows.length) { out.append(h('p', { className: 'muted', textContent: 'Walang kumuha o humiram sa period na ito.' })); return; }
+        if (!r.rows.length) { out.append(h('p', { className: 'muted', textContent: 'Nobody took or borrowed anything in this period.' })); return; }
         r.rows.forEach(p => {
           const shown = p.items.slice(0, 8).map(x => x.name + ' ' + qtyText(x.qty, x.unit)).join(', ');
           const more = p.items.length > 8 ? ' ... +' + (p.items.length - 8) + ' pa' : '';
           const card = h('div', { className: 'res' },
             h('div', { className: 't', textContent: p.person }),
-            h('div', { className: 'muted', textContent: p.takes + ' beses kumuha' + (p.borrows ? ', ' + p.borrows + ' tool na hiniram' : '') }));
+            h('div', { className: 'muted', textContent: p.takes + (p.takes === 1 ? ' take' : ' takes') + (p.borrows ? ', ' + p.borrows + (p.borrows === 1 ? ' tool borrowed' : ' tools borrowed') : '') }));
           if (p.items.length) card.append(h('div', { className: 'muted', textContent: shown + more }));
           out.append(card);
         });
@@ -1748,11 +1758,11 @@
       out.textContent = 'Loading...';
       callServer('getDeadStock', 90).then(r => {
         out.innerHTML = '';
-        if (!r.covered) out.append(h('p', { className: 'muted', textContent: 'Kasisimula pa lang ng talaan (mula ' + String(r.since).slice(0, 10) + '), kaya hindi pa mahuhusgahan ang mga hindi pa nakukuha kailanman.' }));
-        if (!r.rows.length) { if (r.covered) out.append(h('p', { className: 'muted', textContent: 'Wala. Lahat ng consumables ay may gumagamit.' })); return; }
+        if (!r.covered) out.append(h('p', { className: 'muted', textContent: 'The log only started on ' + String(r.since).slice(0, 10) + ', so items that were never taken cannot be judged yet.' }));
+        if (!r.rows.length) { if (r.covered) out.append(h('p', { className: 'muted', textContent: 'None. Every consumable is being used.' })); return; }
         r.rows.forEach(x => out.append(h('div', { className: 'res' },
           h('div', { className: 't', textContent: x.name }),
-          h('div', { className: 'muted', textContent: (x.location || 'no location') + ' - ' + qtyText(x.qty, x.unit) + ' - ' + (x.lastTaken ? 'huling kuha ' + String(x.lastTaken).slice(0, 10) + ' (' + x.daysIdle + ' araw na)' : 'wala pang kumuha mula nang simulan ang talaan') }))));
+          h('div', { className: 'muted', textContent: (x.location || 'no location') + ' - ' + qtyText(x.qty, x.unit) + ' - ' + (x.lastTaken ? 'last taken ' + String(x.lastTaken).slice(0, 10) + ' (' + x.daysIdle + ' days ago)' : 'never taken since the log started') }))));
       }).catch(fail);
     }
 
@@ -1902,7 +1912,7 @@
       if (!list.length) manage.append(h('p', { className: 'muted', textContent: 'No items yet. Open a location to add items.' }));
       list.forEach(it => {
         manage.append(h('div', { className: 'row' },
-          h('span', { className: 'nm', textContent: it.name + ' (' + it.id + ') - ' + (it.location || 'no location') + ' - ' + qtyText(it.qty, it.unit) + (it.type === 'Consumable' ? ' - consumable' : '') + (it.flagged ? ' - paubos na raw' : '') }),
+          h('span', { className: 'nm', textContent: it.name + ' (' + it.id + ') - ' + (it.location || 'no location') + ' - ' + qtyText(it.qty, it.unit) + (it.type === 'Consumable' ? ' - consumable' : '') + (it.flagged ? ' - marked as running out' : '') }),
           h('button', { textContent: 'Open', onclick: () => lookupItem(it.id) }),
           it.type === 'Consumable' ? '' : h('button', { textContent: 'Label', onclick: () => { makeItemLabel(it.id, it.name, it.type); say('Label added at the bottom of the page.', true); } })));
       });
@@ -1916,7 +1926,7 @@
       box.innerHTML = '';
       if (Number(serverBuild) >= APP_BUILD) { box.style.display = 'none'; return; }
       box.style.display = 'block';
-      box.append(h('div', { className: 'warn', style: 'margin:0 0 12px', textContent: 'Luma pa ang Code.gs na naka-deploy sa Apps Script (kaya wala pang Category at ibang bago). I-paste ang bagong Code.gs, tapos Deploy > Manage deployments > pencil > New version > Deploy.' }));
+      box.append(h('div', { className: 'warn', style: 'margin:0 0 12px', textContent: 'The Apps Script deployment is out of date (new features like Category will not work yet). Paste the new Code.gs, then Deploy > Manage deployments > pencil > New version > Deploy.' }));
     }
 
     function showReportBanner(list) {
@@ -1927,7 +1937,7 @@
       box.style.display = 'block';
       box.append(h('button', {
         className: 'warn', style: 'width:100%;text-align:left;cursor:pointer;margin:0 0 12px',
-        textContent: n + ' bagong report mula sa staff. Pindutin para basahin.',
+        textContent: n + (n === 1 ? ' new report from staff. Tap to read it.' : ' new reports from staff. Tap to read them.'),
         onclick: () => { showTab('manage'); showManage('reports'); }
       }));
     }
@@ -2108,7 +2118,7 @@
 
     function pickPrint() {
       if (!pickShow()) return;
-      if (!LABEL_URL_OK && !window.confirm('Ang mga label ay tututuro sa:\n' + SITE_BASE_URL + '\n\nHindi ito ang address na gamit mo ngayon. Tama ba ito?')) return;
+      if (!LABEL_URL_OK && !window.confirm('The labels will point to:\n' + SITE_BASE_URL + '\n\nThis is not the address you are using now. Is it correct?')) return;
       setTimeout(() => window.print(), 400);   // let the QR codes finish drawing
     }
 
@@ -2415,10 +2425,10 @@
       el.append('Ang mga label ay tututuro sa: ', Object.assign(document.createElement('b'), { textContent: SITE_BASE_URL }));
       if (!PUBLIC_URL) {
         el.classList.add('bad');
-        el.append(document.createElement('br'), 'Kinukuha lang ito sa address na binuksan mo ngayon. Lagyan ng PUBLIC_URL ang config.js para hindi magbago.');
+        el.append(document.createElement('br'), 'This is taken from the address you opened now. Add PUBLIC_URL to config.js so it never changes.');
       } else if (!LABEL_URL_OK) {
         el.classList.add('bad');
-        el.append(document.createElement('br'), 'Iba ito sa address na gamit mo ngayon (' + HERE_URL + '). Siguraduhing tama bago mag-print.');
+        el.append(document.createElement('br'), 'This differs from the address you are using now (' + HERE_URL + '). Make sure it is correct before printing.');
       }
     })();
 </script>
