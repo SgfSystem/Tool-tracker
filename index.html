@@ -225,6 +225,7 @@
 
     .msg { display: block; border-radius: 14px; padding: 11px 14px; background: var(--soft); animation: msgIn .28s cubic-bezier(.2,.7,.2,1) both; }
     .msg.ok { background: var(--ok-bg); color: var(--ok); }
+    .addlog { margin-top: 8px; font-size: 14px; } .addlog > div { padding: 3px 0; } .addlog .ok { color: var(--ok); } .addlog .bad { color: var(--bad); }
     .msg.bad { background: var(--bad-bg); color: var(--bad); }
     .msg:empty { display: none; }
 
@@ -746,6 +747,32 @@
       }).catch(fail);
     }
 
+    // One-at-a-time queue for "Add item" so the form never has to wait.
+    const ADDQ = { list: [], busy: false };
+    function queueAdd(args, line, name, done) {
+      ADDQ.list.push({ args: args, line: line, name: name, done: done });
+      if (!ADDQ.busy) runAddQ();
+    }
+    async function runAddQ() {
+      ADDQ.busy = true;
+      while (ADDQ.list.length) {
+        const j = ADDQ.list.shift();
+        try {
+          const res = await callServer('addItem', ...j.args);
+          j.line.textContent = (res.ok ? '\u2713 ' : '\u2717 ') + (res.ok ? res.msg : j.name + ': ' + res.msg);
+          j.line.className = res.ok ? 'ok' : 'bad';
+          if (res.ok) { stockCache = null; }
+        } catch (e) {
+          j.line.textContent = '\u2717 ' + j.name + ': hindi na-save (check ang internet). I-type ulit.';
+          j.line.className = 'bad';
+        }
+        if (!ADDQ.list.length) { loadLocs(); }
+        j.done();
+      }
+      ADDQ.busy = false;
+    }
+    window.addEventListener('beforeunload', e => { if (ADDQ.busy) { e.preventDefault(); e.returnValue = ''; } });
+
     function editNameUi(box, current, onCancel, onSave) {
       const input = h('input', { value: current });
       box.innerHTML = '';
@@ -1103,9 +1130,16 @@
         });
         card.append(f, none);
       }
-      card.append(h('h4', { textContent: 'Items (' + r.items.length + ')' }));
-      if (!r.items.length) card.append(h('p', { className: 'muted', textContent: 'No items recorded here yet.' }));
-      r.items.forEach(it => { const el = itemRow(it, r); rows.push({ el: el, q: it.name.toLowerCase() }); card.append(el); });
+      const itemsBox = h('div');
+      const renderItems = (data) => {
+        itemsBox.innerHTML = '';
+        rows.length = 0;
+        itemsBox.append(h('h4', { textContent: 'Items (' + data.items.length + ')' }));
+        if (!data.items.length) itemsBox.append(h('p', { className: 'muted', textContent: 'No items recorded here yet.' }));
+        data.items.forEach(it => { const el = itemRow(it, data); rows.push({ el: el, q: it.name.toLowerCase() }); itemsBox.append(el); });
+      };
+      renderItems(r);
+      card.append(itemsBox);
 
       card.append(h('h4', { textContent: 'Add an item here' }));
       const nm = h('input', { placeholder: 'Item name (may lalabas na suggestion pag meron na)', autocomplete: 'off' });
@@ -1131,10 +1165,28 @@
         (d.items || []).forEach(i => { known[i.name.trim().toLowerCase()] = i; });
         Object.keys(known).sort().forEach(k => names.append(h('option', { value: known[k].name, label: (known[k].unit || 'pcs') + ' - ' + (known[k].type === 'Consumable' ? 'consumable' : 'item') })));
       }).catch(() => {});
-      card.append(names, nm, h('div', { className: 'row' }, q, un), tp, mn, cat, h('button', {
+      // Adding is queued: the form clears at once so the next item can be typed right away.
+      const addLog = h('div', { className: 'addlog', 'aria-live': 'polite' });
+      const addBtn = h('button', {
         textContent: 'Add item',
-        onclick: () => act('addItem', [nm.value, q.value, r.id, tp.value, mn.value, un.value, cat.value], res => openLocation(r.id, res.msg, true))
-      }));
+        onclick: () => {
+          const name = nm.value.trim();
+          if (!name) { say('Enter an item name.', false); nm.focus(); return; }
+          const args = [nm.value, q.value, r.id, tp.value, mn.value, un.value, cat.value];
+          const line = h('div', { className: 'muted', textContent: '... ' + name + (q.value ? ' x' + q.value : '') + ' (nagse-save)' });
+          addLog.prepend(line);
+          say('');
+          nm.value = ''; q.value = ''; mn.value = '';
+          nm.focus();
+          queueAdd(args, line, name, () => {
+            if (!card.isConnected) return;
+            callServer('getLocation', r.id).then(nr => {
+              if (card.isConnected && nr && nr.found !== false) renderItems(nr);
+            }).catch(() => {});
+          });
+        }
+      });
+      card.append(names, nm, h('div', { className: 'row' }, q, un), tp, mn, cat, addBtn, addLog);
 
       if (r.tools.length) {
         card.append(h('h4', { textContent: 'Tools stored here (' + r.tools.length + ')' }));
