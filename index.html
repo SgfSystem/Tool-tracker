@@ -437,6 +437,25 @@
               <div id="uRes"></div>
             </section>
             <section>
+              <h3>Sino ang kumuha</h3>
+              <p class="muted">Kung sino ang kumuha ng ano, at ilang tools ang hiniram.</p>
+              <div class="row">
+                <select id="pDays" aria-label="Period" style="width:auto;margin:0">
+                  <option value="7">Last 7 days</option>
+                  <option value="30" selected>Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                </select>
+                <button class="primary" onclick="loadPeople()">Show</button>
+              </div>
+              <div id="pRes"></div>
+            </section>
+            <section>
+              <h3>Hindi na gumagalaw (90 araw)</h3>
+              <p class="muted">Consumables na may stock pa pero walang kumuha sa loob ng 90 araw. Baka sobra ang bili o hindi na kailangan.</p>
+              <button class="primary" onclick="loadDead()">Show list</button>
+              <div id="dRes"></div>
+            </section>
+            <section>
               <h3>Count a location</h3>
               <p class="muted">Check the real stock against the Sheet. Differences are fixed and saved in the Log.</p>
               <input id="cLoc" list="locs" placeholder="Location to count (for example Bodega)" autocomplete="off">
@@ -1433,7 +1452,7 @@
       return d <= 0 ? 'today' : d === 1 ? '1 day' : d + ' days';
     }
 
-    const ACT_WORDS = { OUT: 'borrowed', IN: 'returned', TAKE: 'took', 'UNDO TAKE': 'undid a take of', 'UNDO OUT': 'undid borrowing', 'UNDO IN': 'undid returning', RESTOCK: 'restocked', LOCATION: 'set the place of', DELETED: 'deleted', DAMAGED: 'reported damage on', FIXED: 'fixed' };
+    const ACT_WORDS = { OUT: 'borrowed', IN: 'returned', TAKE: 'took', 'UNDO TAKE': 'undid a take of', 'UNDO OUT': 'undid borrowing', 'UNDO IN': 'undid returning', RESTOCK: 'restocked', ADDED: 'added', LOCATION: 'set the place of', DELETED: 'deleted', DAMAGED: 'reported damage on', FIXED: 'fixed' };
 
     function activityLine(r) {
       const a = r.action;
@@ -1592,6 +1611,37 @@
           out.append(h('h4', { textContent: 'Missing at count' }));
           r.shrink.forEach(x => out.append(h('div', { className: 'low' }, h('strong', { textContent: x.name }), ' - ' + qtyText(x.lost, x.unit) + ' missing found when counting')));
         }
+      }).catch(fail);
+    }
+
+    function loadPeople() {
+      const out = $('pRes');
+      out.textContent = 'Loading...';
+      callServer('getPersonReport', Number($('pDays').value)).then(r => {
+        out.innerHTML = '';
+        if (!r.rows.length) { out.append(h('p', { className: 'muted', textContent: 'Walang kumuha o humiram sa period na ito.' })); return; }
+        r.rows.forEach(p => {
+          const shown = p.items.slice(0, 8).map(x => x.name + ' ' + qtyText(x.qty, x.unit)).join(', ');
+          const more = p.items.length > 8 ? ' ... +' + (p.items.length - 8) + ' pa' : '';
+          const card = h('div', { className: 'res' },
+            h('div', { className: 't', textContent: p.person }),
+            h('div', { className: 'muted', textContent: p.takes + ' beses kumuha' + (p.borrows ? ', ' + p.borrows + ' tool na hiniram' : '') }));
+          if (p.items.length) card.append(h('div', { className: 'muted', textContent: shown + more }));
+          out.append(card);
+        });
+      }).catch(fail);
+    }
+
+    function loadDead() {
+      const out = $('dRes');
+      out.textContent = 'Loading...';
+      callServer('getDeadStock', 90).then(r => {
+        out.innerHTML = '';
+        if (!r.covered) out.append(h('p', { className: 'muted', textContent: 'Kasisimula pa lang ng talaan (mula ' + String(r.since).slice(0, 10) + '), kaya hindi pa mahuhusgahan ang mga hindi pa nakukuha kailanman.' }));
+        if (!r.rows.length) { if (r.covered) out.append(h('p', { className: 'muted', textContent: 'Wala. Lahat ng consumables ay may gumagamit.' })); return; }
+        r.rows.forEach(x => out.append(h('div', { className: 'res' },
+          h('div', { className: 't', textContent: x.name }),
+          h('div', { className: 'muted', textContent: (x.location || 'no location') + ' - ' + qtyText(x.qty, x.unit) + ' - ' + (x.lastTaken ? 'huling kuha ' + String(x.lastTaken).slice(0, 10) + ' (' + x.daysIdle + ' araw na)' : 'wala pang kumuha mula nang simulan ang talaan') }))));
       }).catch(fail);
     }
 
