@@ -140,7 +140,11 @@
     .night .pill { background: var(--yellow); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-weight: 800; font-size: 13px; white-space: nowrap; }
     .night .pill.red { background: #ff9d8f; }
     .night button { background: var(--yellow); color: var(--ink); margin: 14px 0 0; }
-    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .facts b { font-size: 24px; } @media (max-width: 380px) { .facts { grid-template-columns: repeat(2, 1fr); } }
+    .catbar { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: center; padding: 5px 0; font-size: 14px; }
+    .catbar .nmx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .catbar .trk { background: var(--line, rgba(0,0,0,.08)); border-radius: 99px; height: 10px; overflow: hidden; } .catbar .trk i { display: block; height: 100%; background: var(--ink); border-radius: 99px; }
     .facts div { background: var(--paper); border-radius: 20px; padding: 14px; box-shadow: var(--shadow); }
     .facts b { display: block; font-size: 26px; font-weight: 800; line-height: 1.1; }
     .facts span { font-size: 13px; color: var(--muted); font-weight: 500; }
@@ -1598,6 +1602,45 @@
         h('button', { textContent: 'Open', onclick: () => lookup(t.id) }))));
       tiles.append(people);
 
+      // Categories
+      const catCount = {};
+      d.items.concat(tools).forEach(x => { if (x.category) catCount[x.category] = (catCount[x.category] || 0) + 1; });
+      const catKeys = Object.keys(catCount).sort((a, b) => catCount[b] - catCount[a]);
+      if (catKeys.length) {
+        const cc = h('div', { className: 'card span2' }, h('h3', { textContent: 'Mga category' }));
+        const top = catCount[catKeys[0]];
+        catKeys.slice(0, 8).forEach(k => cc.append(h('div', { className: 'catbar' },
+          h('span', { className: 'nmx', textContent: k }),
+          h('span', { className: 'trk' }, h('i', { style: 'width:' + Math.max(4, Math.round(100 * catCount[k] / top)) + '%' })),
+          h('b', { textContent: String(catCount[k]) }))));
+        const noCat = d.items.concat(tools).length - catKeys.reduce((n, k) => n + catCount[k], 0);
+        if (noCat > 0) cc.append(h('p', { className: 'muted', style: 'margin:8px 0 0', textContent: noCat + ' gamit ang wala pang category.' }));
+        tiles.append(cc);
+      }
+
+      // Insights (loaded after the dashboard is shown; hidden if the server is older)
+      const goReport = id => { showTab('stock'); setTimeout(() => { const el = $(id); if (el && el.closest('section')) el.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); };
+      const who = h('div', { className: 'card span2' }, h('h3', { textContent: 'Pinakamaraming kumuha (30 araw)' }), h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Loading...' }));
+      const dead = h('div', { className: 'card span2' }, h('h3', { textContent: 'Hindi na gumagalaw (90 araw)' }), h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Loading...' }));
+      tiles.append(who, dead);
+      callServer('getPersonReport', 30).then(r => {
+        who.querySelector('p').remove();
+        if (!r.rows.length) { who.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Wala pang kumuha sa nakaraang 30 araw.' })); return; }
+        r.rows.slice(0, 3).forEach(x => who.append(h('div', { className: 'item-row' },
+          h('div', { className: 'nm' }, h('b', { textContent: x.person }), h('div', { className: 'muted', textContent: x.items.slice(0, 3).map(i => i.name + ' ' + qtyText(i.qty, i.unit)).join(', ') })),
+          h('span', { className: 'pill', textContent: (x.takes + x.borrows) + 'x' }))));
+        who.append(h('button', { textContent: 'Tingnan lahat', onclick: () => goReport('pRes') }));
+      }).catch(() => who.remove());
+      callServer('getDeadStock', 90).then(r => {
+        dead.querySelector('p').remove();
+        if (!r.rows.length) { dead.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: r.covered ? 'Wala. Lahat ng consumables ay may gumagamit.' : 'Kasisimula pa lang ng talaan, hindi pa mahuhusgahan.' })); return; }
+        dead.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: r.rows.length + ' consumable ang walang kumuha sa loob ng 90 araw.' }));
+        r.rows.slice(0, 3).forEach(x => dead.append(h('div', { className: 'item-row' },
+          h('div', { className: 'nm' }, h('b', { textContent: x.name }), h('div', { className: 'muted', textContent: x.location || 'no location' })),
+          h('span', { className: 'pill', textContent: qtyText(x.qty, x.unit) }))));
+        dead.append(h('button', { textContent: 'Tingnan lahat', onclick: () => goReport('dRes') }));
+      }).catch(() => dead.remove());
+
       // Recent activity
       const rc = h('div', { className: 'card span2 recent' }, h('h3', { textContent: 'Recent activity' }));
       if (!recent || !recent.length) rc.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Nothing yet.' }));
@@ -1609,7 +1652,8 @@
 
       body.append(h('div', { className: 'facts', style: 'margin-top:16px' },
         h('div', {}, h('b', { textContent: String(locs.length) }), h('span', { textContent: 'Locations' })),
-        h('div', {}, h('b', { textContent: String(d.items.length) }), h('span', { textContent: 'Items' })),
+        h('div', {}, h('b', { textContent: String(d.items.length - cons.length) }), h('span', { textContent: 'Items' })),
+        h('div', {}, h('b', { textContent: String(cons.length) }), h('span', { textContent: 'Consumables' })),
         h('div', {}, h('b', { textContent: String(tools.length) }), h('span', { textContent: 'Tools' }))));
       countUp(body);
     }
