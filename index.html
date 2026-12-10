@@ -635,7 +635,7 @@
     let PIN = '';
     try { PIN = localStorage.getItem('sgf_pin') || ''; } catch (_) {}
     const WRITE_FNS = new Set(['borrowTool', 'returnTool', 'takeConsumable', 'undoTake', 'undoBorrow', 'undoReturn', 'reportProblem',
-      'addTool', 'addItem', 'restock', 'moveItem', 'moveTool', 'setLocation', 'applyCount', 'addStaff', 'addLocation', 'reportLow', 'setCondition', 'clearFlag', 'setCategory']);
+      'addTool', 'addItem', 'itemToTools', 'restock', 'moveItem', 'moveTool', 'setLocation', 'applyCount', 'addStaff', 'addLocation', 'reportLow', 'setCondition', 'clearFlag', 'setCategory']);
     const pendingRid = {};   // same tap retried after a network failure -> same request id -> server does it once
 
     function newRid() {
@@ -749,8 +749,8 @@
 
     // One-at-a-time queue for "Add item" so the form never has to wait.
     const ADDQ = { list: [], busy: false };
-    function queueAdd(args, line, name, done) {
-      ADDQ.list.push({ args: args, line: line, name: name, done: done });
+    function queueAdd(args, line, name, isTool, done) {
+      ADDQ.list.push({ args: args, line: line, name: name, tool: isTool, done: done });
       if (!ADDQ.busy) runAddQ();
     }
     async function runAddQ() {
@@ -758,7 +758,14 @@
       while (ADDQ.list.length) {
         const j = ADDQ.list.shift();
         try {
-          const res = await callServer('addItem', ...j.args);
+          let res;
+          if (j.tool) {
+            res = await callServer('addTool', j.args[0], j.args[1]);
+            if (res.ok) {
+              const sl = await callServer('setLocation', res.id, j.args[2]);
+              res = { ok: true, msg: 'Tool ' + res.name + ' (' + res.id + ') added' + (sl.ok ? '' : ', pero hindi nalagay ang location') + '. I-print ang QR label.' };
+            }
+          } else res = await callServer('addItem', ...j.args);
           j.line.textContent = (res.ok ? '\u2713 ' : '\u2717 ') + (res.ok ? res.msg : j.name + ': ' + res.msg);
           j.line.className = res.ok ? 'ok' : 'bad';
           if (res.ok) { stockCache = null; }
@@ -1053,11 +1060,12 @@
       }).catch(fail);
     }
 
-    function typeSelect(value) {
+    function typeSelect(value, withTool) {
       const s = h('select', { className: 'type' });
-      s.append(h('option', { value: 'Item', textContent: 'Item (stays in its place)' }),
-               h('option', { value: 'Consumable', textContent: 'Consumable (used up)' }));
-      s.value = value === 'Consumable' ? 'Consumable' : 'Item';
+      if (withTool) s.append(h('option', { value: 'Tool', textContent: 'Tool (hinihiram at isinasauli, may QR)' }));
+      s.append(h('option', { value: 'Item', textContent: 'Item (nakatago lang sa lugar, hindi hinihiram)' }),
+               h('option', { value: 'Consumable', textContent: 'Consumable (nauubos)' }));
+      s.value = value === 'Consumable' ? 'Consumable' : (withTool && value === 'Tool' ? 'Tool' : 'Item');
       return s;
     }
 
@@ -1070,6 +1078,7 @@
           h('span', { className: 'nm', textContent: it.name + (it.type === 'Consumable' ? ' (consumable)' : '') + (it.flagged ? ' - paubos na raw' : '') }),
           ...qtyEditor(it.id, it.qty, saved, it.unit),
           h('button', { textContent: 'Edit', onclick: edit }),
+          it.type === 'Consumable' ? '' : confirmButton('Gawing tool', 'Tap ulit', () => act('itemToTools', [it.id], saved)),
           it.type === 'Consumable' ? '' : h('button', { textContent: 'Label', onclick: () => { makeItemLabel(it.id, it.name, it.type); say('Label added at the bottom of the page.', true); } }),
           confirmButton('Remove', 'Tap again', () => act('deleteItem', [it.id], saved)));
       };
@@ -1147,10 +1156,15 @@
       const names = h('datalist', { id: 'itemNames' });
       const q = qtyInput('pcs', { placeholder: 'Quantity (default 1)' });
       const un = unitSelect('pcs');
-      const tp = typeSelect('Item');
+      const tp = typeSelect('Item', true);
       const mn = qtyInput('pcs', { placeholder: 'Minimum stock (consumables only, optional)' });
       const cat = catInput('');
       bindUnit(un, q, mn);
+      const qRow = h('div', { className: 'row' }, q, un);
+      const mnNote = h('div', { className: 'muted', textContent: 'Tool: isang piraso bawat add. Mag-print ng QR label pagkatapos.' });
+      const syncType = () => { const t = tp.value === 'Tool'; qRow.style.display = t ? 'none' : ''; mn.style.display = tp.value === 'Consumable' ? '' : 'none'; mnNote.style.display = t ? '' : 'none'; };
+      tp.addEventListener('change', syncType);
+      syncType();
       // Suggest names that already exist anywhere. Picking one copies its unit, type and minimum.
       let known = {};
       const fillFromKnown = () => {
@@ -1172,13 +1186,14 @@
         onclick: () => {
           const name = nm.value.trim();
           if (!name) { say('Enter an item name.', false); nm.focus(); return; }
-          const args = [nm.value, q.value, r.id, tp.value, mn.value, un.value, cat.value];
-          const line = h('div', { className: 'muted', textContent: '... ' + name + (q.value ? ' x' + q.value : '') + ' (nagse-save)' });
+          const isTool = tp.value === 'Tool';
+          const args = isTool ? [nm.value, cat.value, r.name] : [nm.value, q.value, r.id, tp.value, mn.value, un.value, cat.value];
+          const line = h('div', { className: 'muted', textContent: '... ' + name + (!isTool && q.value ? ' x' + q.value : '') + ' (nagse-save)' });
           addLog.prepend(line);
           say('');
           nm.value = ''; q.value = ''; mn.value = '';
           nm.focus();
-          queueAdd(args, line, name, () => {
+          queueAdd(args, line, name, isTool, () => {
             if (!card.isConnected) return;
             callServer('getLocation', r.id).then(nr => {
               if (card.isConnected && nr && nr.found !== false) renderItems(nr);
@@ -1186,7 +1201,7 @@
           });
         }
       });
-      card.append(names, nm, h('div', { className: 'row' }, q, un), tp, mn, cat, addBtn, addLog);
+      card.append(names, nm, qRow, tp, mnNote, mn, cat, addBtn, addLog);
 
       if (r.tools.length) {
         card.append(h('h4', { textContent: 'Tools stored here (' + r.tools.length + ')' }));
