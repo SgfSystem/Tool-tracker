@@ -480,9 +480,11 @@
         return { el: wrap, value: () => input.value.trim() };
       }
       let picked = names.find(n => n.toLowerCase() === remembered.toLowerCase()) || '';
-      let guest = false;
+      // A name typed under "Iba pa..." last time is remembered too.
+      const rememberedGuest = !picked && remembered ? remembered.replace(/^bisita:\s*/i, '') : '';
+      let guest = !!rememberedGuest;
       const chips = h('div', { className: 'chips' });
-      const guestIn = h('input', { placeholder: 'Isulat ang pangalan mo', autocomplete: 'off', style: 'display:none' });
+      const guestIn = h('input', { placeholder: 'Isulat ang pangalan mo', autocomplete: 'off', value: rememberedGuest, style: 'display:' + (guest ? 'block' : 'none') });
       const draw = () => {
         chips.innerHTML = '';
         names.forEach(n => chips.append(h('button', {
@@ -810,15 +812,26 @@
         });
         box.append(f, none);
       }
-      box.append(h('h3', { textContent: 'Mga gamit (' + r.items.length + ')' }));
-      if (!r.items.length) box.append(h('p', { className: 'muted', textContent: 'Walang nakalagay dito.' }));
-      r.items.forEach(it => {
+      const itemRowEl = it => {
         const row = h('div', { className: 'item' },
           h('div', { className: 'nm' }, it.name, h('div', { className: 'muted', textContent: 'Dami: ' + fmt(it.qty, it.unit) + (it.category ? ' \u00B7 ' + it.category : '') }), itemBadge(it), lowButton(it, m => showLocation(raw, m))));
         if (it.type === 'Consumable') row.append(cartCtl(it));
         rows.push({ el: row, q: it.name.toLowerCase() });
-        box.append(row);
-      });
+        return row;
+      };
+      // In a crowded rack, the things this phone's owner takes most often go to the top.
+      const freq = lsGet('sgf_freq', {});
+      const favs = r.items.length < 6 ? [] : r.items
+        .filter(it => it.type === 'Consumable' && it.qty > 0 && freq[it.id])
+        .sort((x, y) => freq[y.id].n - freq[x.id].n).slice(0, 3);
+      if (favs.length) {
+        box.append(h('h3', { textContent: 'Madalas mong kunin dito' }));
+        favs.forEach(it => box.append(itemRowEl(it)));
+      }
+      const rest = r.items.filter(it => !favs.includes(it));
+      box.append(h('h3', { textContent: 'Mga gamit (' + rest.length + ')' }));
+      if (!r.items.length) box.append(h('p', { className: 'muted', textContent: 'Walang nakalagay dito.' }));
+      rest.forEach(it => box.append(itemRowEl(it)));
 
       if (r.tools.length) {
         box.append(h('h3', { textContent: 'Mga tool (' + r.tools.length + ')' }));
