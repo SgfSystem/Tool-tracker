@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e9effb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141c" media="(prefers-color-scheme: dark)">
   <title>SGF Inventory System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,7 +93,28 @@
     .res { border-bottom: 1px solid var(--line); padding: 12px 0; }
     .res:last-child { border-bottom: 0; }
     .res .t { font-weight: 700; word-break: break-word; }
-    .res.row { align-items: center; }
+    .res.row { align-items: flex-start; flex-wrap: nowrap; gap: 12px; }
+    .ico { flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--soft); color: var(--ink); }
+    .ico.tool { background: var(--yellow); color: #17160f; }
+    .ico svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .tag { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--soft); color: var(--ink); white-space: nowrap; }
+    .tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.warn { background: var(--warn-bg); color: var(--warn-ink); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.cat { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
+    .res .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .res .acts button, .res.row > button { min-height: 38px; padding: 9px 16px; font-size: 14px; margin: 0; }
+    .res.row > button { flex: none; align-self: center; }
+    .chiprow { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 2px 2px 10px; margin: 0 -2px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .chiprow::-webkit-scrollbar { display: none; }
+    .chiprow .chip { flex: none; white-space: nowrap; min-height: 38px; padding: 9px 16px; margin: 0; }
+    .skl { height: 58px; border-radius: 16px; margin: 10px 0; background: linear-gradient(100deg, var(--soft) 30%, var(--field) 50%, var(--soft) 70%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+    .skl.s { height: 18px; width: 60%; border-radius: 9px; }
+    .detail { display: none; }
+    @media (min-width: 1100px) {
+      #tab-search .split { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(420px, 1fr); gap: 16px; align-items: start; }
+      #tab-search .split > section { max-width: none !important; margin-bottom: 0; }
+      .detail { display: block; position: sticky; top: 16px; min-height: 260px; max-height: calc(100vh - 32px); overflow: auto; }
+      #tab-search .detail .hint { color: var(--muted); text-align: center; padding: 70px 20px; }
+    }
     #qRes, #sRes, #manage { margin-top: 6px; }
     #camBox { margin: 12px 0; display: none; }
     #reader { width: 100%; border-radius: 20px; overflow: hidden; background: #000; min-height: 220px; }
@@ -312,6 +333,57 @@
     .late { color: var(--bad); font-weight: 700; }
     @page { size: A4; margin: 8mm; }
     @media print { .no-print { display: none !important; } body { margin: 0; padding: 0; background: #fff; } #labels { display: flex !important; margin: 0; } }
+
+    /* ===== THEME: BLUE (delete this whole block to go back to the old colours) ===== */
+    :root {
+      --bg: #e9effb; --paper: #ffffff; --ink: #1b2145; --muted: #6b7394; --line: #e1e7f5; --soft: #eaf0fd; --field: #f5f8ff;
+      --yellow: #4065f5; --yellow-soft: #d9e2ff; --night: #3d5cf0;
+      --shadow: 0 1px 2px rgba(27,33,69,.05), 0 10px 28px rgba(64,101,245,.10);
+    }
+    button:hover { background: #dbe5fc; }
+    button.primary, .quick button:first-child, button.main { background: #4065f5; color: #fff; }
+    button.primary:hover, .quick button:first-child:hover, button.main:hover { background: #3453db; }
+    .tab.active { background: #4065f5; color: #fff; }
+    .tab.active .ic, .quick button:first-child .ic { color: #fff; }
+    .chip.active, .chips button.chip.sel { background: #4065f5; color: #fff; box-shadow: none; }
+    .ico.tool { background: #4065f5; color: #fff; }
+    .mark, .brand .mark { background: linear-gradient(145deg, #4a72ff, #3453db); color: #fff; box-shadow: 0 6px 16px rgba(64,101,245,.35); }
+    #repBanner button.warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .night { background: linear-gradient(135deg, #4a72ff 0%, #3453db 100%); color: #fff; }
+    .night .pill, .night button { background: #fff; color: #2f4fd6; }
+    .tools-card { background: linear-gradient(135deg, #46c3f7, #4a8df8); color: #0d1b4d; }
+    .tools-card .muted, .mini span { color: #14296e; }
+    .dot.add { background: #3fb6f5; }
+    .sk { background: linear-gradient(100deg, #e4ebfa 30%, #f3f6ff 50%, #e4ebfa 70%); background-size: 200% 100%; }
+    ::selection { background: #cfdbff; color: var(--ink); }
+    .tabs { background: rgba(255,255,255,.92); }
+    .res:hover { background: rgba(64,101,245,.07); }
+    @media (prefers-color-scheme: dark) { .tabs { background: rgba(27,30,42,.92); } .res:hover { background: rgba(88,119,255,.10); } button.primary:hover, button.main:active { background: #5b7bff; } }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12141c; --paper: #1b1e2a; --ink: #eef1fb; --muted: #9aa3c4; --line: #2a2f42; --soft: #252a3b; --field: #151822;
+        --yellow: #5877ff; --yellow-soft: #222c5c; --night: #3450e0;
+        --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.35);
+      }
+      button:hover { background: #2f3550; }
+      button.primary, .quick button:first-child, button.main, .tab.active { background: #4a6cf7; color: #fff; }
+      button.primary:hover { background: #5b7bff; }
+      .tab.active .ic, .quick button:first-child .ic { color: #fff; }
+      .chip.active, .chips button.chip.sel { background: #4a6cf7; color: #fff; }
+      .ico.tool { background: #4a6cf7; color: #fff; }
+      .mark, .brand .mark { background: linear-gradient(145deg, #5877ff, #3d5cf0); color: #fff; box-shadow: 0 4px 14px rgba(74,108,247,.35); }
+      #repBanner button.warn { background: var(--warn-bg); color: var(--warn-ink); }
+      .night { background: linear-gradient(135deg, #3d5cf0, #2b43b8); color: #fff; }
+      .night .pill, .night button { background: #fff; color: #2b43b8; }
+      .tools-card { background: linear-gradient(135deg, #2b8fc4, #3566c9); color: #fff; }
+      .tools-card .muted { color: rgba(255,255,255,.85); }
+      .tools-card .mini div { background: rgba(255,255,255,.16); color: #fff; }
+      .tools-card .mini span { color: rgba(255,255,255,.85); }
+      .sk { background: linear-gradient(100deg, #222637 30%, #2b3045 50%, #222637 70%); background-size: 200% 100%; }
+    }
+    ::placeholder { color: #98a0c0; }
+    .item .cart button.add { background: #4065f5; color: #fff; }
+    @media (prefers-color-scheme: dark) { .item .cart button.add { background: #4a6cf7; color: #fff; } }
   </style>
 </head>
 <body class="locked">
@@ -409,12 +481,15 @@
       <!-- ===== SEARCH ===== -->
       <div id="tab-search" style="display:none">
         <div class="page"><h1>Find anything</h1><p>Type a name to see where it is and how many there are.</p></div>
+        <div class="split">
         <section>
           <input id="q" placeholder="Type an item or tool name" autocomplete="off">
-          <div id="qCats" class="row"></div>
+          <div id="qCats" class="chiprow"></div>
           <p id="smsg" class="msg"></p>
           <div id="qRes"></div>
         </section>
+        <aside class="card detail" id="qDetail"><p class="hint" id="qHint">Tap Open on an item to see its details here.</p><div id="qDock"></div></aside>
+        </div>
       </div>
 
       <!-- ===== STOCK ===== -->
@@ -426,7 +501,7 @@
             <h3>Consumables</h3>
             <div id="lowBox"></div>
             <input id="sq" placeholder="Filter consumables" autocomplete="off">
-            <div id="sCats" class="row"></div>
+            <div id="sCats" class="chiprow"></div>
             <div id="sRes"></div>
           </section>
           <div>
@@ -512,7 +587,7 @@
               <button class="chip" data-k="item">Items</button>
             </div>
             <input id="pkq" placeholder="Search the list" autocomplete="off">
-            <div id="pkList"><p class="muted" style="padding:12px">Loading...</p></div>
+            <div id="pkList"><div class="skl"></div><div class="skl"></div><div class="skl"></div></div>
             <div class="row">
               <button onclick="pickAllShown()">Tick all shown</button>
               <button onclick="pickClear()">Untick all</button>
@@ -580,6 +655,13 @@
     const LABEL_URL_OK = !PUBLIC_URL || PUBLIC_URL.toLowerCase() === HERE_URL.toLowerCase();
 
     const card = $('card'), manage = $('manage');
+    const CARD_HOME = card.parentNode;
+    const isSplit = () => window.matchMedia('(min-width: 1100px)').matches;
+    // Shows the item/tool card: beside the list on wide screens, on the Scan tab otherwise.
+    function openCardTab() {
+      if (activeTab === 'search' && isSplit()) { $('qDock').append(card); $('qHint').style.display = 'none'; }
+      else showTab('scan');
+    }
     const isTouch = matchMedia('(pointer: coarse)').matches;
     const MSG_ID = { home: 'hmsg', scan: 'msg', transfer: 'tmsg', search: 'smsg', stock: 'kmsg', manage: 'mmsg' };
     let activeTab = 'home';
@@ -617,6 +699,7 @@
       });
       document.querySelectorAll('.tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
       $('labels').style.display = (name === 'scan' || name === 'manage') ? 'flex' : 'none';
+      if (name === 'scan') CARD_HOME.append(card);
       if (name === 'scan' || name === 'transfer') $('camHost-' + name).append($('camBox'), $('camHelp'));
       showCamHelp('');
       if (name === 'home') loadHome();
@@ -823,6 +906,26 @@
       });
     }
 
+    // ----- Small visual helpers -----
+    const ICONS = {
+      tool: '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.3-.5-.5-2.3z"/></svg>',
+      item: '<svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>',
+      consumable: '<svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg>'
+    };
+    function icoEl(kind) { const e = h('span', { className: 'ico ' + kind }); e.innerHTML = ICONS[kind] || ICONS.item; e.setAttribute('aria-hidden', 'true'); return e; }
+    const tagEl = (text, kind) => h('span', { className: 'tag' + (kind ? ' ' + kind : ''), textContent: text });
+    function stockTag(i) {
+      const t = qtyText(i.qty, i.unit);
+      if (i.type === 'Consumable' && Number(i.qty) <= 0) return tagEl('Out of stock', 'bad');
+      if (i.type === 'Consumable' && i.min > 0 && i.qty <= i.min) return tagEl(t + ' - low', 'warn');
+      return tagEl(t);
+    }
+    // Grey placeholder rows while data loads.
+    function skeleton(box, n) {
+      box.innerHTML = '';
+      for (let k = 0; k < (n || 4); k++) box.append(h('div', { className: 'skl' }));
+    }
+
     // ----- Units: pcs/box are whole numbers; kg, g, L, mL, m may have decimals -----
     const UNITS = ['pcs', 'box', 'pack', 'set', 'roll', 'bottle', 'pair', 'bag', 'sack', 'can', 'kg', 'g', 'L', 'mL', 'm'];
     const isDecUnit = u => ['kg', 'g', 'L', 'mL', 'm'].includes(u);
@@ -911,7 +1014,7 @@
 
     // ----- Tools -----
     function lookup(raw, text, ok) {
-      showTab('scan');
+      openCardTab();
       say('One moment...');
       callServer('getTool', raw).then(t => {
         showTool(t);
@@ -1010,7 +1113,7 @@
 
     // ----- Single inventory item (scanned from its own QR) -----
     function lookupItem(raw, text, ok) {
-      showTab('scan');
+      openCardTab();
       say('One moment...');
       callServer('getItem', raw).then(it => {
         showItem(it);
@@ -1058,7 +1161,7 @@
 
     // ----- Locations / Inventory -----
     function openLocation(raw, text, ok) {
-      showTab('scan');
+      openCardTab();
       say('One moment...');
       callServer('getLocation', raw).then(r => {
         showLocation(r);
@@ -1430,7 +1533,7 @@
     function renderSearch() {
       const out = $('qRes');
       out.innerHTML = '';
-      if (!stockCache) return;
+      if (!stockCache) { skeleton(out, 5); return; }
       const d = stockCache.data;
       catChips($('qCats'), 'search', renderSearch);
       const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -1444,14 +1547,22 @@
       if (!words.length) rows.sort((a, b) => a.x.name.toLowerCase() < b.x.name.toLowerCase() ? -1 : 1);
       rows.slice(0, 50).forEach(r => {
         const x = r.x;
-        const sub = r.type === 'item'
-          ? (x.location || 'no location') + ' - ' + qtyText(x.qty, x.unit) + (x.category ? ' - ' + x.category : '') + (x.flagged ? ' - marked as running out' : '')
-          : (x.location || 'no location') + (x.category ? ' - ' + x.category : '') + ' - ' + (x.broken ? 'BROKEN' : x.status === 'Borrowed' ? 'borrowed by ' + x.borrower : 'available');
+        const isTool = r.type === 'tool';
+        const tags = h('div', { className: 'tags' });
+        if (isTool) {
+          tags.append(x.broken ? tagEl('Broken', 'bad') : x.status === 'Borrowed' ? tagEl('Borrowed by ' + x.borrower, 'warn') : tagEl('Available', 'ok'));
+        } else {
+          tags.append(stockTag(x));
+          if (x.flagged) tags.append(tagEl('Running out', 'warn'));
+        }
+        if (x.category) tags.append(tagEl(x.category, 'cat'));
         out.append(h('div', { className: 'res row' },
+          icoEl(isTool ? 'tool' : x.type === 'Consumable' ? 'consumable' : 'item'),
           h('div', { className: 'nm' },
-            h('div', { className: 't', textContent: x.name + (r.type === 'tool' ? ' (' + x.id + ')' : '') }),
-            h('div', { className: 'muted', textContent: sub })),
-          h('button', { textContent: 'Open', onclick: () => { r.type === 'item' ? lookupItem(x.id) : lookup(x.id); } })));
+            h('div', { className: 't', textContent: x.name + (isTool ? ' (' + x.id + ')' : '') }),
+            h('div', { className: 'muted', textContent: x.location || 'no location' }),
+            tags),
+          h('button', { textContent: 'Open', onclick: () => { isTool ? lookup(x.id) : lookupItem(x.id); } })));
       });
       if (rows.length > 50) out.append(h('p', { className: 'muted', textContent: 'Showing 50 of ' + rows.length + '. Type more to narrow down.' }));
     }
@@ -1629,12 +1740,12 @@
 
       // Insights (loaded after the dashboard is shown; hidden if the server is older)
       const goReport = id => { showTab('stock'); setTimeout(() => { const el = $(id); if (el && el.closest('section')) el.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); };
-      const who = h('div', { className: 'card' }, h('h3', { textContent: 'Top takers (30 days)' }), h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Loading...' }));
-      const dead = h('div', { className: 'card' }, h('h3', { textContent: 'Dead stock (90 days)' }), h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Loading...' }));
+      const who = h('div', { className: 'card' }, h('h3', { textContent: 'Top takers (30 days)' }), h('div', { className: 'skl s' }));
+      const dead = h('div', { className: 'card' }, h('h3', { textContent: 'Dead stock (90 days)' }), h('div', { className: 'skl s' }));
       pair.append(who, dead);
       tiles.append(pair);
       callServer('getPersonReport', 30).then(r => {
-        who.querySelector('p').remove();
+        who.querySelector('.skl').remove();
         if (!r.rows.length) { who.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: 'Nobody has taken anything in the last 30 days.' })); return; }
         r.rows.slice(0, 3).forEach(x => who.append(h('div', { className: 'item-row' },
           h('div', { className: 'nm' }, h('b', { textContent: x.person }), h('div', { className: 'muted', textContent: x.items.slice(0, 3).map(i => i.name + ' ' + qtyText(i.qty, i.unit)).join(', ') })),
@@ -1642,7 +1753,7 @@
         who.append(h('button', { textContent: 'See all', onclick: () => goReport('pRes') }));
       }).catch(() => who.remove());
       callServer('getDeadStock', 90).then(r => {
-        dead.querySelector('p').remove();
+        dead.querySelector('.skl').remove();
         if (!r.rows.length) { dead.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: r.covered ? 'None. Every consumable is being used.' : 'The log just started, so it is too early to tell.' })); return; }
         dead.append(h('p', { className: 'muted', style: 'margin:10px 0 0', textContent: r.rows.length + ' consumables untouched for 90 days.' }));
         r.rows.slice(0, 3).forEach(x => dead.append(h('div', { className: 'item-row' },
@@ -1670,7 +1781,7 @@
 
     // ----- Stock tab (consumables) -----
     function restockRow(it, after) {
-      const n = qtyInput(it.unit, { placeholder: 'Qty to add', className: 'qty', style: 'width:120px' });
+      const n = qtyInput(it.unit, { placeholder: 'Qty', className: 'qty', style: 'width:110px' });
       return h('div', { className: 'row' }, n, h('span', { className: 'unit', textContent: it.unit || 'pcs' }),
         h('button', { className: 'primary', textContent: 'Restock (+)', onclick: () => act('restock', [it.id, n.value, 'restock'], after) }));
     }
@@ -1688,7 +1799,7 @@
     function renderStockTab() {
       const out = $('sRes'), low = $('lowBox');
       out.innerHTML = ''; low.innerHTML = '';
-      if (!stockCache) return;
+      if (!stockCache) { skeleton(out, 5); return; }
       const all = stockCache.data.items.filter(i => i.type === 'Consumable');
       const lows = all.filter(i => i.min > 0 && i.qty <= i.min);
       if (lows.length) {
@@ -1704,12 +1815,24 @@
       if (!all.length) out.append(h('p', { className: 'muted', textContent: 'No consumables yet. Open a location, then Edit an item and set its type to Consumable.' }));
       rows.forEach(i => {
         const r = h('div', { className: 'res' });
-        const top = h('div', { className: 'row' },
+        const tags = h('div', { className: 'tags' }, stockTag(i));
+        if (i.min) tags.append(tagEl('min ' + i.min));
+        if (i.flagged) tags.append(tagEl('Running out', 'warn'));
+        if (i.category) tags.append(tagEl(i.category, 'cat'));
+        const slot = h('div', { style: 'display:none;margin-top:10px' }, restockRow(i, res => loadStockTab(res.msg)));
+        const addBtn = h('button', { className: 'primary', textContent: 'Add stock', onclick: () => {
+          const open = slot.style.display === 'none';
+          slot.style.display = open ? 'block' : 'none';
+          if (open) { const f = slot.querySelector('input'); if (f) f.focus(); }
+        } });
+        r.append(h('div', { className: 'row', style: 'align-items:flex-start;flex-wrap:nowrap;gap:12px;margin:0' },
+          icoEl('consumable'),
           h('div', { className: 'nm' },
             h('div', { className: 't', textContent: i.name }),
-            h('div', { className: 'muted', textContent: (i.location || 'no location') + ' - ' + qtyText(i.qty, i.unit) + (i.min ? ' (min ' + i.min + ')' : '') + (i.flagged ? ' - marked as running out' : '') })),
-          h('button', { textContent: 'Open', onclick: () => lookupItem(i.id) }));
-        r.append(top, restockRow(i, res => loadStockTab(res.msg)));
+            h('div', { className: 'muted', textContent: i.location || 'no location' }),
+            tags,
+            h('div', { className: 'acts' }, addBtn, h('button', { textContent: 'Open', onclick: () => lookupItem(i.id) })),
+            slot)));
         out.append(r);
       });
     }
@@ -1717,7 +1840,7 @@
 
     function loadUsage() {
       const out = $('uRes');
-      out.textContent = 'Loading...';
+      skeleton(out, 3);
       callServer('getUsageReport', Number($('uDays').value)).then(r => {
         out.innerHTML = '';
         if (!r.rows.length) { out.append(h('p', { className: 'muted', textContent: 'No consumables yet.' })); return; }
@@ -1737,7 +1860,7 @@
 
     function loadPeople() {
       const out = $('pRes');
-      out.textContent = 'Loading...';
+      skeleton(out, 3);
       callServer('getPersonReport', Number($('pDays').value)).then(r => {
         out.innerHTML = '';
         if (!r.rows.length) { out.append(h('p', { className: 'muted', textContent: 'Nobody took or borrowed anything in this period.' })); return; }
@@ -1755,7 +1878,7 @@
 
     function loadDead() {
       const out = $('dRes');
-      out.textContent = 'Loading...';
+      skeleton(out, 3);
       callServer('getDeadStock', 90).then(r => {
         out.innerHTML = '';
         if (!r.covered) out.append(h('p', { className: 'muted', textContent: 'The log only started on ' + String(r.since).slice(0, 10) + ', so items that were never taken cannot be judged yet.' }));
