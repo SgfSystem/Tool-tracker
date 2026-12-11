@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e9effb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141c" media="(prefers-color-scheme: dark)">
   <title>SGF Inventory System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -142,6 +142,53 @@
       h2 { font-size: 36px; }
       .brand { padding-top: 32px; }
     }
+
+    /* ===== THEME: BLUE (delete this whole block to go back to the old colours) ===== */
+    :root {
+      --bg: #e9effb; --paper: #ffffff; --ink: #1b2145; --muted: #6b7394; --line: #e1e7f5; --soft: #eaf0fd; --field: #f5f8ff;
+      --yellow: #4065f5; --yellow-soft: #d9e2ff; --night: #3d5cf0;
+      --shadow: 0 1px 2px rgba(27,33,69,.05), 0 10px 28px rgba(64,101,245,.10);
+    }
+    button:hover { background: #dbe5fc; }
+    button.primary, .quick button:first-child, button.main { background: #4065f5; color: #fff; }
+    button.primary:hover, .quick button:first-child:hover, button.main:hover { background: #3453db; }
+    .tab.active { background: #4065f5; color: #fff; }
+    .tab.active .ic, .quick button:first-child .ic { color: #fff; }
+    .chip.active, .chips button.chip.sel { background: #4065f5; color: #fff; box-shadow: none; }
+    .ico.tool { background: #4065f5; color: #fff; }
+    .mark, .brand .mark { background: linear-gradient(145deg, #4a72ff, #3453db); color: #fff; box-shadow: 0 6px 16px rgba(64,101,245,.35); }
+    #repBanner button.warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .night { background: linear-gradient(135deg, #4a72ff 0%, #3453db 100%); color: #fff; }
+    .night .pill, .night button { background: #fff; color: #2f4fd6; }
+    .tools-card { background: linear-gradient(135deg, #46c3f7, #4a8df8); color: #0d1b4d; }
+    .dot.add { background: #3fb6f5; }
+    .sk { background: linear-gradient(100deg, #e4ebfa 30%, #f3f6ff 50%, #e4ebfa 70%); background-size: 200% 100%; }
+    ::selection { background: #cfdbff; color: var(--ink); }
+    .tabs { background: rgba(255,255,255,.92); }
+    .res:hover { background: rgba(64,101,245,.07); }
+    @media (prefers-color-scheme: dark) { .tabs { background: rgba(27,30,42,.92); } .res:hover { background: rgba(88,119,255,.10); } button.primary:hover, button.main:active { background: #5b7bff; } }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12141c; --paper: #1b1e2a; --ink: #eef1fb; --muted: #9aa3c4; --line: #2a2f42; --soft: #252a3b; --field: #151822;
+        --yellow: #5877ff; --yellow-soft: #222c5c; --night: #3450e0;
+        --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.35);
+      }
+      button:hover { background: #2f3550; }
+      button.primary, .quick button:first-child, button.main, .tab.active { background: #4a6cf7; color: #fff; }
+      button.primary:hover { background: #5b7bff; }
+      .tab.active .ic, .quick button:first-child .ic { color: #fff; }
+      .chip.active, .chips button.chip.sel { background: #4a6cf7; color: #fff; }
+      .ico.tool { background: #4a6cf7; color: #fff; }
+      .mark, .brand .mark { background: linear-gradient(145deg, #5877ff, #3d5cf0); color: #fff; box-shadow: 0 4px 14px rgba(74,108,247,.35); }
+      #repBanner button.warn { background: var(--warn-bg); color: var(--warn-ink); }
+      .night { background: linear-gradient(135deg, #3d5cf0, #2b43b8); color: #fff; }
+      .night .pill, .night button { background: #fff; color: #2b43b8; }
+      .tools-card { background: linear-gradient(135deg, #2b8fc4, #3566c9); color: #fff; }
+      .sk { background: linear-gradient(100deg, #222637 30%, #2b3045 50%, #222637 70%); background-size: 200% 100%; }
+    }
+    ::placeholder { color: #98a0c0; }
+    .item .cart button.add { background: #4065f5; color: #fff; }
+    @media (prefers-color-scheme: dark) { .item .cart button.add { background: #4a6cf7; color: #fff; } }
   </style>
 </head>
 <body>
